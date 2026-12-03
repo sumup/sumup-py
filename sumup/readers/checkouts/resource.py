@@ -106,8 +106,6 @@ class CreateReaderCheckoutBodyAffiliateInput(typing_extensions.TypedDict, total=
 
 CreateReaderCheckoutBodyCardTypeInput = typing.Literal["credit", "debit"] | str
 
-CreateReaderCheckoutBodyPaymentTypeInput = typing.Literal["card", "pix"] | str
-
 
 class CreateReaderCheckoutBodyTotalAmountInput(typing_extensions.TypedDict, total=False):
     """
@@ -178,14 +176,6 @@ class CreateReaderCheckoutBodyInput(typing_extensions.TypedDict, total=False):
             ),
         ]
     ]
-    payment_type: typing_extensions.NotRequired[
-        typing_extensions.Annotated[
-            CreateReaderCheckoutBodyPaymentTypeInput,
-            typing_extensions.Doc(
-                'The payment method type for the transaction. Defaults to `card`.\n\nUse `pix` to initiate a Pix QR-code payment flow on the device.\nPix is only supported for Brazilian merchants; other merchants will receive a 422 error.\nDefault: "card"'
-            ),
-        ]
-    ]
     return_url: typing_extensions.NotRequired[
         typing_extensions.Annotated[
             str,
@@ -228,7 +218,6 @@ class ReaderCheckoutsResource(Resource):
         card_type: CreateReaderCheckoutBodyCardTypeInput | None | NotGivenType = NOT_GIVEN,
         description: str | None | NotGivenType = NOT_GIVEN,
         installments: int | None | NotGivenType = NOT_GIVEN,
-        payment_type: CreateReaderCheckoutBodyPaymentTypeInput | None | NotGivenType = NOT_GIVEN,
         return_url: str | None | NotGivenType = NOT_GIVEN,
         tip_rates: typing.Sequence[float] | None | NotGivenType = NOT_GIVEN,
         tip_timeout: int | None | NotGivenType = NOT_GIVEN,
@@ -277,8 +266,6 @@ class ReaderCheckoutsResource(Resource):
             body_data["description"] = description
         if not isinstance(installments, NotGivenType):
             body_data["installments"] = installments
-        if not isinstance(payment_type, NotGivenType):
-            body_data["payment_type"] = payment_type
         if not isinstance(return_url, NotGivenType):
             body_data["return_url"] = return_url
         if not isinstance(tip_rates, NotGivenType):
@@ -528,7 +515,6 @@ class AsyncReaderCheckoutsResource(AsyncResource):
         card_type: CreateReaderCheckoutBodyCardTypeInput | None | NotGivenType = NOT_GIVEN,
         description: str | None | NotGivenType = NOT_GIVEN,
         installments: int | None | NotGivenType = NOT_GIVEN,
-        payment_type: CreateReaderCheckoutBodyPaymentTypeInput | None | NotGivenType = NOT_GIVEN,
         return_url: str | None | NotGivenType = NOT_GIVEN,
         tip_rates: typing.Sequence[float] | None | NotGivenType = NOT_GIVEN,
         tip_timeout: int | None | NotGivenType = NOT_GIVEN,
@@ -577,8 +563,6 @@ class AsyncReaderCheckoutsResource(AsyncResource):
             body_data["description"] = description
         if not isinstance(installments, NotGivenType):
             body_data["installments"] = installments
-        if not isinstance(payment_type, NotGivenType):
-            body_data["payment_type"] = payment_type
         if not isinstance(return_url, NotGivenType):
             body_data["return_url"] = return_url
         if not isinstance(tip_rates, NotGivenType):
