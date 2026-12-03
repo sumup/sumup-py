@@ -1827,9 +1827,6 @@ CreateReaderCheckoutRequestAffiliateInput = CreateReaderCheckoutRequestAffiliate
 CreateReaderCheckoutRequestCardType = typing.Literal["credit", "debit"] | str
 CreateReaderCheckoutRequestCardTypeInput = CreateReaderCheckoutRequestCardType
 
-CreateReaderCheckoutRequestPaymentType = typing.Literal["card", "pix"] | str
-CreateReaderCheckoutRequestPaymentTypeInput = CreateReaderCheckoutRequestPaymentType
-
 
 class CreateReaderCheckoutRequestTotalAmount(pydantic.BaseModel):
     """
@@ -1912,15 +1909,6 @@ class CreateReaderCheckoutRequest(pydantic.BaseModel):
 	Min: 1
 	"""
 
-    payment_type: CreateReaderCheckoutRequestPaymentType | None = None
-    """
-	The payment method type for the transaction. Defaults to `card`.
-	
-	Use `pix` to initiate a Pix QR-code payment flow on the device.
-	Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-	Default: "card"
-	"""
-
     return_url: str | None = None
     """
 	Webhook URL to which the payment result will be sent.
@@ -1997,14 +1985,6 @@ class CreateReaderCheckoutRequestDict(typing_extensions.TypedDict, total=False):
             int | None,
             typing_extensions.Doc(
                 "Number of installments for the transaction.\nIt may vary according to the merchant country.\nFor example, in Brazil, the maximum number of installments is 12.\n\nOmit if the merchant country does not support installments.\nOtherwise, the checkout will be rejected.\nMin: 1"
-            ),
-        ]
-    ]
-    payment_type: typing_extensions.NotRequired[
-        typing_extensions.Annotated[
-            CreateReaderCheckoutRequestPaymentTypeInput,
-            typing_extensions.Doc(
-                'The payment method type for the transaction. Defaults to `card`.\n\nUse `pix` to initiate a Pix QR-code payment flow on the device.\nPix is only supported for Brazilian merchants; other merchants will receive a 422 error.\nDefault: "card"'
             ),
         ]
     ]
@@ -3063,7 +3043,7 @@ Ordered list of payout and payout-deduction records.
 
 GetReaderCheckoutResponseDataCardType = typing.Literal["", "credit", "debit"] | str
 
-GetReaderCheckoutResponseDataPaymentType = typing.Literal["card", "pix"] | str
+GetReaderCheckoutResponseDataPaymentType = typing.Literal["card"] | str
 
 GetReaderCheckoutResponseDataStatus = (
     typing.Literal["cancelled", "failed", "pending", "successful"] | str
