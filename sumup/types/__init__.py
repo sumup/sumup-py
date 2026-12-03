@@ -182,6 +182,8 @@ class MerchantsAddress(pydantic.BaseModel):
     """
             An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
     Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
+    The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and`additional_address_lines`. If both are given, they must agree. At most two street lines are supported intotal. Addresses written with structured street fields are returned with both the structured fields and thecomposed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+    Locationsdon't support the structured street fields yet and reject them.
     Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     """
 
@@ -191,10 +193,22 @@ class MerchantsAddress(pydantic.BaseModel):
 	Pattern: ^[A-Z]{2}$
 	"""
 
+    additional_address_lines: list[str] | None = None
+    """
+	Further street lines after the street name and building number, for example an apartment. At most one lineis supported.
+	Max items: 1
+	"""
+
     autonomous_community: str | None = None
     """
 	In Spain, an autonomous community is the first sub-national level of political and administrative division.
 	Max length: 60
+	"""
+
+    building_number: str | None = None
+    """
+	The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`for addresses without a number. Requires `street_name`.
+	Max length: 10
 	"""
 
     city: str | None = None
@@ -231,6 +245,12 @@ class MerchantsAddress(pydantic.BaseModel):
     """
 	A postal address in Ireland.
 	Max length: 10
+	"""
+
+    locality: str | None = None
+    """
+	A locality represents a suburb or locality as used in postal addresses in Australia.
+	Max length: 60
 	"""
 
     municipality: str | None = None
@@ -281,11 +301,25 @@ class MerchantsAddress(pydantic.BaseModel):
 	Max items: 2
 	"""
 
+    street_name: str | None = None
+    """
+	The name of the street, without the building number. Required when `building_number` or `additional_address_lines` isset. Together with the building number and separator, the composed street line must fit the 100 character databasecolumn.
+	Max length: 88
+	"""
+
     zip_code: str | None = None
     """
 	A US system of postal codes used by the United States Postal Service (USPS).
 	Max length: 10
 	"""
+
+
+MerchantsAttributes = dict[str, str]
+"""
+Object metadata of a Company or a Person, readable by all clients.
+Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
+Thepublic Merchants API doesn't return the `business_explanation` Company attribute.
+"""
 
 
 class MerchantsPersonalIdentifier(pydantic.BaseModel):
@@ -346,13 +380,21 @@ class BasePerson(pydantic.BaseModel):
     """
 	An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
 	Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
+	The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and`additional_address_lines`. If both are given, they must agree. At most two street lines are supported intotal. Addresses written with structured street fields are returned with both the structured fields and thecomposed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+	Locationsdon't support the structured street fields yet and reject them.
 	Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	"""
 
-    birthdate: datetime.date | None = None
+    attributes: MerchantsAttributes | None = None
     """
-	The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
-	Format: date
+	Object metadata of a Company or a Person, readable by all clients.
+	Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
+	Thepublic Merchants API doesn't return the `business_explanation` Company attribute.
+	"""
+
+    birthdate: str | None = None
+    """
+	The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM,or YYYY.
 	"""
 
     change_status: str | None = None
@@ -491,6 +533,8 @@ class BusinessProfile(pydantic.BaseModel):
     """
 	An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
 	Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
+	The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and`additional_address_lines`. If both are given, they must agree. At most two street lines are supported intotal. Addresses written with structured street fields are returned with both the structured fields and thecomposed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+	Locationsdon't support the structured street fields yet and reject them.
 	Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	"""
 
@@ -531,6 +575,7 @@ class BusinessProfile(pydantic.BaseModel):
     website: str | None = None
     """
 	The business's publicly available website.
+	Format: uri
 	Min length: 1
 	Max length: 255
 	"""
@@ -1611,12 +1656,6 @@ CompanyIdentifiers = list[CompanyIdentifier]
 A list of country-specific company identifiers.
 """
 
-MerchantsAttributes = dict[str, str]
-"""
-Object metadata which should only be writable for internal applications, and readable by all clients.
-**Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON object.
-"""
-
 
 class Company(pydantic.BaseModel):
     """
@@ -1633,8 +1672,9 @@ class Company(pydantic.BaseModel):
 
     attributes: MerchantsAttributes | None = None
     """
-	Object metadata which should only be writable for internal applications, and readable by all clients.
-	**Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON object.
+	Object metadata of a Company or a Person, readable by all clients.
+	Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
+	Thepublic Merchants API doesn't return the `business_explanation` Company attribute.
 	"""
 
     identifiers: CompanyIdentifiers | None = None
@@ -1679,6 +1719,7 @@ class Company(pydantic.BaseModel):
     website: str | None = None
     """
 	HTTP(S) URL of the company's website.
+	Format: uri
 	Min length: 1
 	Max length: 255
 	"""
@@ -3256,13 +3297,21 @@ class Person(pydantic.BaseModel):
     """
 	An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
 	Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
+	The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and`additional_address_lines`. If both are given, they must agree. At most two street lines are supported intotal. Addresses written with structured street fields are returned with both the structured fields and thecomposed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+	Locationsdon't support the structured street fields yet and reject them.
 	Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	"""
 
-    birthdate: datetime.date | None = None
+    attributes: MerchantsAttributes | None = None
     """
-	The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
-	Format: date
+	Object metadata of a Company or a Person, readable by all clients.
+	Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
+	Thepublic Merchants API doesn't return the `business_explanation` Company attribute.
+	"""
+
+    birthdate: str | None = None
+    """
+	The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM,or YYYY.
 	"""
 
     change_status: str | None = None
