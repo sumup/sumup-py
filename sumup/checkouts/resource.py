@@ -52,6 +52,8 @@ from ..types import (
     CheckoutUpdateRequest,
     CheckoutUpdateRequestInput,
     CreateApplePaySession400Response,
+    CredentialsOnFile,
+    CredentialsOnFileInput,
     Currency,
     CurrencyInput,
     DetailsError,
@@ -212,6 +214,14 @@ class ProcessCheckoutBodyInput(typing_extensions.TypedDict, total=False):
             CardInput,
             typing_extensions.Doc(
                 "__Required when payment type is `card`.__ Details of the payment card."
+            ),
+        ]
+    ]
+    credentials_on_file: typing_extensions.NotRequired[
+        typing_extensions.Annotated[
+            CredentialsOnFileInput,
+            typing_extensions.Doc(
+                "Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the paymentis processed as merchant-initiated with `unscheduled` usage."
             ),
         ]
     ]
@@ -795,6 +805,7 @@ class CheckoutsResource(Resource):
         apple_pay: ProcessCheckoutBodyApplePayInput | None | NotGivenType = NOT_GIVEN,
         token: str | None | NotGivenType = NOT_GIVEN,
         customer_id: str | None | NotGivenType = NOT_GIVEN,
+        credentials_on_file: CredentialsOnFileInput | None | NotGivenType = NOT_GIVEN,
         personal_details: PersonalDetailsInput | None | NotGivenType = NOT_GIVEN,
         headers: HeaderTypes | None = None,
     ) -> ProcessCheckoutResponse:
@@ -838,6 +849,8 @@ class CheckoutsResource(Resource):
             body_data["token"] = token
         if not isinstance(customer_id, NotGivenType):
             body_data["customer_id"] = customer_id
+        if not isinstance(credentials_on_file, NotGivenType):
+            body_data["credentials_on_file"] = credentials_on_file
         if not isinstance(personal_details, NotGivenType):
             body_data["personal_details"] = personal_details
 
@@ -1235,6 +1248,7 @@ class AsyncCheckoutsResource(AsyncResource):
         apple_pay: ProcessCheckoutBodyApplePayInput | None | NotGivenType = NOT_GIVEN,
         token: str | None | NotGivenType = NOT_GIVEN,
         customer_id: str | None | NotGivenType = NOT_GIVEN,
+        credentials_on_file: CredentialsOnFileInput | None | NotGivenType = NOT_GIVEN,
         personal_details: PersonalDetailsInput | None | NotGivenType = NOT_GIVEN,
         headers: HeaderTypes | None = None,
     ) -> ProcessCheckoutResponse:
@@ -1278,6 +1292,8 @@ class AsyncCheckoutsResource(AsyncResource):
             body_data["token"] = token
         if not isinstance(customer_id, NotGivenType):
             body_data["customer_id"] = customer_id
+        if not isinstance(credentials_on_file, NotGivenType):
+            body_data["credentials_on_file"] = credentials_on_file
         if not isinstance(personal_details, NotGivenType):
             body_data["personal_details"] = personal_details
 
