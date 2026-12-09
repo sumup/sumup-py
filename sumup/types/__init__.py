@@ -575,7 +575,6 @@ class BusinessProfile(pydantic.BaseModel):
     website: str | None = None
     """
 	The business's publicly available website.
-	Format: uri
 	Min length: 1
 	Max length: 255
 	"""
