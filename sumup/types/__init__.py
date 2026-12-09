@@ -2135,6 +2135,51 @@ class CreateReaderTerminateUnprocessableEntity(pydantic.BaseModel):
     errors: CreateReaderTerminateUnprocessableEntityErrors
 
 
+CredentialsOnFileInitiator = typing.Literal["customer", "merchant"] | str
+CredentialsOnFileInitiatorInput = CredentialsOnFileInitiator
+
+CredentialsOnFileUsage = typing.Literal["recurring", "unscheduled"] | str
+CredentialsOnFileUsageInput = CredentialsOnFileUsage
+
+
+class CredentialsOnFile(pydantic.BaseModel):
+    """
+    Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the paymentis processed as merchant-initiated with `unscheduled` usage.
+    """
+
+    initiator: CredentialsOnFileInitiator
+    """
+	Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example bypaying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge.Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription.
+	"""
+
+    usage: CredentialsOnFileUsage | None = None
+    """
+	Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` forpayments at irregular times. Defaults to `unscheduled`.
+	"""
+
+
+class CredentialsOnFileDict(typing_extensions.TypedDict, total=False):
+    initiator: typing_extensions.Required[
+        typing_extensions.Annotated[
+            CredentialsOnFileInitiatorInput,
+            typing_extensions.Doc(
+                "Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example bypaying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge.Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription."
+            ),
+        ]
+    ]
+    usage: typing_extensions.NotRequired[
+        typing_extensions.Annotated[
+            CredentialsOnFileUsageInput,
+            typing_extensions.Doc(
+                "Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` forpayments at irregular times. Defaults to `unscheduled`."
+            ),
+        ]
+    ]
+
+
+CredentialsOnFileInput = CredentialsOnFileDict
+
+
 class PersonalDetails(pydantic.BaseModel):
     """
     Personal details for the customer.
@@ -4191,6 +4236,11 @@ class ProcessCheckout(pydantic.BaseModel):
 	__Required when payment type is `card`.__ Details of the payment card.
 	"""
 
+    credentials_on_file: CredentialsOnFile | None = None
+    """
+	Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the paymentis processed as merchant-initiated with `unscheduled` usage.
+	"""
+
     customer_id: str | None = None
     """
 	Customer identifier associated with the saved payment instrument. Required when `token` is provided.
@@ -4246,6 +4296,14 @@ class ProcessCheckoutDict(typing_extensions.TypedDict, total=False):
             CardInput,
             typing_extensions.Doc(
                 "__Required when payment type is `card`.__ Details of the payment card."
+            ),
+        ]
+    ]
+    credentials_on_file: typing_extensions.NotRequired[
+        typing_extensions.Annotated[
+            CredentialsOnFileInput,
+            typing_extensions.Doc(
+                "Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the paymentis processed as merchant-initiated with `unscheduled` usage."
             ),
         ]
     ]
