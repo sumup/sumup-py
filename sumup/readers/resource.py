@@ -24,10 +24,6 @@ from .._service import (
     serialize_request_data,
 )
 from ..types import (
-    Affiliate,
-    AffiliateInput,
-    Amount,
-    AmountInput,
     BadRequest,
     Metadata,
     MetadataInput,
@@ -35,62 +31,12 @@ from ..types import (
     Problem,
     Reader,
     ReaderDevice,
-    ReaderPaymentRequestParams,
-    ReaderPaymentRequestParamsInput,
-    ReaderPaymentResponse,
-    ReaderPaymentResponseData,
     ReaderStatus,
     StatusResponse,
     Unauthorized,
 )
 from .checkouts import AsyncReaderCheckoutsResource, ReaderCheckoutsResource
 from .settings import AsyncReaderSettingsResource, ReaderSettingsResource
-
-
-class CreateGoReaderCheckoutBodyAffiliateInput(typing_extensions.TypedDict, total=False):
-    """
-    CreateGoReaderCheckoutBodyAffiliate is a schema definition.
-    """
-
-    app_id: typing_extensions.Required[str]
-    key: typing_extensions.Required[str]
-
-
-class CreateGoReaderCheckoutBodyTotalAmountInput(typing_extensions.TypedDict, total=False):
-    """
-    CreateGoReaderCheckoutBodyTotalAmount is a schema definition.
-    """
-
-    currency: typing_extensions.Required[
-        typing_extensions.Annotated[str, typing_extensions.Doc("Currency ISO 4217 code")]
-    ]
-    value: typing_extensions.Required[
-        typing_extensions.Annotated[
-            int, typing_extensions.Doc("Amount in minor units (e.g. cents).")
-        ]
-    ]
-
-
-class CreateGoReaderCheckoutBodyInput(typing_extensions.TypedDict, total=False):
-    """
-    CreateGoReaderCheckoutBody is a schema definition.
-    """
-
-    client_transaction_id: typing_extensions.Required[
-        typing_extensions.Annotated[
-            str,
-            typing_extensions.Doc(
-                "Caller-supplied correlation identifier, used as the idempotency key."
-            ),
-        ]
-    ]
-    total_amount: typing_extensions.Required[CreateGoReaderCheckoutBodyTotalAmountInput]
-    affiliate: typing_extensions.NotRequired[CreateGoReaderCheckoutBodyAffiliateInput]
-    tip_amount: typing_extensions.NotRequired[
-        typing_extensions.Annotated[
-            int, typing_extensions.Doc("Portion of total_amount that is a tip, in minor units.")
-        ]
-    ]
 
 
 class CreateReaderBodyInput(typing_extensions.TypedDict, total=False):
@@ -162,70 +108,6 @@ class ReadersResource(Resource):
         super().__init__(client)
         self.checkouts = ReaderCheckoutsResource(client)
         self.settings = ReaderSettingsResource(client)
-
-    def create_go_checkout(
-        self,
-        merchant_code: str,
-        reader_id: str,
-        *,
-        affiliate: CreateGoReaderCheckoutBodyAffiliateInput | None | NotGivenType = NOT_GIVEN,
-        client_transaction_id: str,
-        tip_amount: int | None | NotGivenType = NOT_GIVEN,
-        total_amount: CreateGoReaderCheckoutBodyTotalAmountInput,
-        headers: HeaderTypes | None = None,
-    ) -> ReaderPaymentResponse:
-        """
-        Create a Go Reader Payment
-
-        Initiates a payment on the SumUp Go terminal identified by the reader ID.
-
-        Use `client_transaction_id` as an idempotency key: retrying the request with the same value returns the result ofthe original payment instead of creating a duplicate.
-
-
-        Raises:
-            APITimeoutError: The request timed out.
-            APIConnectionError: The request failed because of a connection error.
-            APIError: Raised when the API returns one of the documented error responses:
-                400: The request is invalid. (raises BadRequestError)
-                401: Authentication failed or missing required scope. (raises AuthenticationError)
-                404: The requested Reader resource does not exist. (raises NotFoundError)
-                422: The request could not be processed as it violates a business rule. (raises UnprocessableEntityError)
-                Unexpected response statuses also raise this exception.
-        """
-        body_data: dict[str, typing.Any] = {}
-        if not isinstance(affiliate, NotGivenType):
-            body_data["affiliate"] = affiliate
-        body_data["client_transaction_id"] = client_transaction_id
-        if not isinstance(tip_amount, NotGivenType):
-            body_data["tip_amount"] = tip_amount
-        body_data["total_amount"] = total_amount
-
-        with _wrap_request_errors():
-            resp = self._client.post(
-                f"/v0/merchants/{merchant_code}/readers/{reader_id}/go-checkout",
-                json=serialize_request_data(body_data),
-                headers=headers,
-            )
-        if resp.status_code == 200:
-            return pydantic.TypeAdapter(ReaderPaymentResponse).validate_python(resp.json())
-        elif resp.status_code == 400:
-            raise APIError.from_response("The request is invalid.", resp, body_type=Problem)
-        elif resp.status_code == 401:
-            raise APIError.from_response(
-                "Authentication failed or missing required scope.", resp, body_type=Problem
-            )
-        elif resp.status_code == 404:
-            raise APIError.from_response(
-                "The requested Reader resource does not exist.", resp, body_type=Problem
-            )
-        elif resp.status_code == 422:
-            raise APIError.from_response(
-                "The request could not be processed as it violates a business rule.",
-                resp,
-                body_type=Problem,
-            )
-        else:
-            raise APIError.from_response("Unexpected response", resp)
 
     def list(
         self, merchant_code: str, headers: HeaderTypes | None = None
@@ -515,70 +397,6 @@ class AsyncReadersResource(AsyncResource):
         super().__init__(client)
         self.checkouts = AsyncReaderCheckoutsResource(client)
         self.settings = AsyncReaderSettingsResource(client)
-
-    async def create_go_checkout(
-        self,
-        merchant_code: str,
-        reader_id: str,
-        *,
-        affiliate: CreateGoReaderCheckoutBodyAffiliateInput | None | NotGivenType = NOT_GIVEN,
-        client_transaction_id: str,
-        tip_amount: int | None | NotGivenType = NOT_GIVEN,
-        total_amount: CreateGoReaderCheckoutBodyTotalAmountInput,
-        headers: HeaderTypes | None = None,
-    ) -> ReaderPaymentResponse:
-        """
-        Create a Go Reader Payment
-
-        Initiates a payment on the SumUp Go terminal identified by the reader ID.
-
-        Use `client_transaction_id` as an idempotency key: retrying the request with the same value returns the result ofthe original payment instead of creating a duplicate.
-
-
-        Raises:
-            APITimeoutError: The request timed out.
-            APIConnectionError: The request failed because of a connection error.
-            APIError: Raised when the API returns one of the documented error responses:
-                400: The request is invalid. (raises BadRequestError)
-                401: Authentication failed or missing required scope. (raises AuthenticationError)
-                404: The requested Reader resource does not exist. (raises NotFoundError)
-                422: The request could not be processed as it violates a business rule. (raises UnprocessableEntityError)
-                Unexpected response statuses also raise this exception.
-        """
-        body_data: dict[str, typing.Any] = {}
-        if not isinstance(affiliate, NotGivenType):
-            body_data["affiliate"] = affiliate
-        body_data["client_transaction_id"] = client_transaction_id
-        if not isinstance(tip_amount, NotGivenType):
-            body_data["tip_amount"] = tip_amount
-        body_data["total_amount"] = total_amount
-
-        with _wrap_request_errors():
-            resp = await self._client.post(
-                f"/v0/merchants/{merchant_code}/readers/{reader_id}/go-checkout",
-                json=serialize_request_data(body_data),
-                headers=headers,
-            )
-        if resp.status_code == 200:
-            return pydantic.TypeAdapter(ReaderPaymentResponse).validate_python(resp.json())
-        elif resp.status_code == 400:
-            raise APIError.from_response("The request is invalid.", resp, body_type=Problem)
-        elif resp.status_code == 401:
-            raise APIError.from_response(
-                "Authentication failed or missing required scope.", resp, body_type=Problem
-            )
-        elif resp.status_code == 404:
-            raise APIError.from_response(
-                "The requested Reader resource does not exist.", resp, body_type=Problem
-            )
-        elif resp.status_code == 422:
-            raise APIError.from_response(
-                "The request could not be processed as it violates a business rule.",
-                resp,
-                body_type=Problem,
-            )
-        else:
-            raise APIError.from_response("Unexpected response", resp)
 
     async def list(
         self, merchant_code: str, headers: HeaderTypes | None = None

@@ -10,6 +10,142 @@ import typing_extensions
 from .._secret import Secret
 
 
+class Address(pydantic.BaseModel):
+    """
+            An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
+    Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
+    The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and`additional_address_lines`. If both are given, they must agree. At most two street lines are supported intotal. Addresses written with structured street fields are returned with both the structured fields and thecomposed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+    Locationsdon't support the structured street fields yet and reject them.
+    Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
+    """
+
+    country: str
+    """
+	The ISO3166-1 Alpha-2 code of the address country.
+	Pattern: ^[A-Z]{2}$
+	"""
+
+    additional_address_lines: list[str] | None = None
+    """
+	Further street lines after the street name and building number, for example an apartment. At most one lineis supported.
+	Max items: 1
+	"""
+
+    autonomous_community: str | None = None
+    """
+	In Spain, an autonomous community is the first sub-national level of political and administrative division.
+	Max length: 60
+	"""
+
+    building_number: str | None = None
+    """
+	The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`for addresses without a number. Requires `street_name`.
+	Max length: 10
+	"""
+
+    city: str | None = None
+    """
+	The city of the address.
+	Max length: 60
+	"""
+
+    commune: str | None = None
+    """
+	In many countries, terms cognate with "commune" are used, referring to the community living in the area andthe common interest. Used in countries such as Chile.
+	Max length: 60
+	"""
+
+    county: str | None = None
+    """
+	A county is a geographic region of a country used for administrative or other purposes in some nations. Usedin countries such as Ireland, Romania, etc.
+	Max length: 60
+	"""
+
+    department: str | None = None
+    """
+	A department (French: département, Spanish: departamento) is an administrative or political division inseveral countries. Used in countries such as Colombia.
+	Max length: 60
+	"""
+
+    district: str | None = None
+    """
+	A district is a type of administrative division that in some countries is managed by the local government. Usedin countries such as Portugal.
+	Max length: 60
+	"""
+
+    eircode: str | None = None
+    """
+	A postal address in Ireland.
+	Max length: 10
+	"""
+
+    locality: str | None = None
+    """
+	A locality represents a suburb or locality as used in postal addresses in Australia.
+	Max length: 60
+	"""
+
+    municipality: str | None = None
+    """
+	A municipality is usually a single administrative division having corporate status and powers of self-government orjurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such asColombia.
+	Max length: 60
+	"""
+
+    neighborhood: str | None = None
+    """
+	Locality level of the address. Used in countries such as Brazil or Chile.
+	Max length: 60
+	"""
+
+    post_code: str | None = None
+    """
+	The postal code (aka. zip code) of the address.
+	Max length: 10
+	"""
+
+    post_town: str | None = None
+    """
+	A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unitof the postal delivery system.
+	Max length: 60
+	"""
+
+    province: str | None = None
+    """
+	The province where the address is located. This may not be relevant in some countries.
+	Max length: 60
+	"""
+
+    region: str | None = None
+    """
+	The region where the address is located. This may not be relevant in some countries.
+	Max length: 60
+	"""
+
+    state: str | None = None
+    """
+	Most often, a country has a single state, with various administrative divisions. The term "state" is sometimesused to refer to the federated polities that make up the federation. Used in countries such as the United Statesand Brazil.
+	Max length: 60
+	"""
+
+    street_address: list[str] | None = None
+    """
+	Min items: 1
+	Max items: 2
+	"""
+
+    street_name: str | None = None
+    """
+	The name of the street, without the building number. Required when `building_number` or `additional_address_lines` isset. Together with the building number and separator, the composed street line must fit the 100 character databasecolumn.
+	Max length: 88
+	"""
+
+    zip_code: str | None = None
+    """
+	A US system of postal codes used by the United States Postal Service (USPS).
+	Max length: 10
+	"""
+
+
 class AddressLegacy(pydantic.BaseModel):
     """
     Profile's personal address information.
@@ -178,174 +314,11 @@ class BadRequest(pydantic.BaseModel):
     errors: BadRequestErrors
 
 
-class MerchantsAddress(pydantic.BaseModel):
-    """
-            An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
-    Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
-    The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and`additional_address_lines`. If both are given, they must agree. At most two street lines are supported intotal. Addresses written with structured street fields are returned with both the structured fields and thecomposed `street_address`. Addresses written with only `street_address` are returned without structured fields.
-    Locationsdon't support the structured street fields yet and reject them.
-    Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-    """
-
-    country: str
-    """
-	The ISO3166-1 Alpha-2 code of the address country.
-	Pattern: ^[A-Z]{2}$
-	"""
-
-    additional_address_lines: list[str] | None = None
-    """
-	Further street lines after the street name and building number, for example an apartment. At most one lineis supported.
-	Max items: 1
-	"""
-
-    autonomous_community: str | None = None
-    """
-	In Spain, an autonomous community is the first sub-national level of political and administrative division.
-	Max length: 60
-	"""
-
-    building_number: str | None = None
-    """
-	The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`for addresses without a number. Requires `street_name`.
-	Max length: 10
-	"""
-
-    city: str | None = None
-    """
-	The city of the address.
-	Max length: 60
-	"""
-
-    commune: str | None = None
-    """
-	In many countries, terms cognate with "commune" are used, referring to the community living in the area andthe common interest. Used in countries such as Chile.
-	Max length: 60
-	"""
-
-    county: str | None = None
-    """
-	A county is a geographic region of a country used for administrative or other purposes in some nations. Usedin countries such as Ireland, Romania, etc.
-	Max length: 60
-	"""
-
-    department: str | None = None
-    """
-	A department (French: département, Spanish: departamento) is an administrative or political division inseveral countries. Used in countries such as Colombia.
-	Max length: 60
-	"""
-
-    district: str | None = None
-    """
-	A district is a type of administrative division that in some countries is managed by the local government. Usedin countries such as Portugal.
-	Max length: 60
-	"""
-
-    eircode: str | None = None
-    """
-	A postal address in Ireland.
-	Max length: 10
-	"""
-
-    locality: str | None = None
-    """
-	A locality represents a suburb or locality as used in postal addresses in Australia.
-	Max length: 60
-	"""
-
-    municipality: str | None = None
-    """
-	A municipality is usually a single administrative division having corporate status and powers of self-government orjurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such asColombia.
-	Max length: 60
-	"""
-
-    neighborhood: str | None = None
-    """
-	Locality level of the address. Used in countries such as Brazil or Chile.
-	Max length: 60
-	"""
-
-    post_code: str | None = None
-    """
-	The postal code (aka. zip code) of the address.
-	Max length: 10
-	"""
-
-    post_town: str | None = None
-    """
-	A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unitof the postal delivery system.
-	Max length: 60
-	"""
-
-    province: str | None = None
-    """
-	The province where the address is located. This may not be relevant in some countries.
-	Max length: 60
-	"""
-
-    region: str | None = None
-    """
-	The region where the address is located. This may not be relevant in some countries.
-	Max length: 60
-	"""
-
-    state: str | None = None
-    """
-	Most often, a country has a single state, with various administrative divisions. The term "state" is sometimesused to refer to the federated polities that make up the federation. Used in countries such as the United Statesand Brazil.
-	Max length: 60
-	"""
-
-    street_address: list[str] | None = None
-    """
-	Min items: 1
-	Max items: 2
-	"""
-
-    street_name: str | None = None
-    """
-	The name of the street, without the building number. Required when `building_number` or `additional_address_lines` isset. Together with the building number and separator, the composed street line must fit the 100 character databasecolumn.
-	Max length: 88
-	"""
-
-    zip_code: str | None = None
-    """
-	A US system of postal codes used by the United States Postal Service (USPS).
-	Max length: 10
-	"""
-
-
 MerchantsAttributes = dict[str, str]
 """
 Object metadata of a Company or a Person, readable by all clients.
 Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
 Thepublic Merchants API doesn't return the `business_explanation` Company attribute.
-"""
-
-
-class MerchantsPersonalIdentifier(pydantic.BaseModel):
-    """
-    MerchantsPersonalIdentifier is a schema definition.
-    """
-
-    ref: str
-    """
-	The unique reference for the personal identifier type as defined in the country SDK.
-	Pattern: ^[a-z]{2}\\.[a-z_]+$
-	"""
-
-    value: str
-    """
-	The value of the personal identifier.
-	Min length: 1
-	Max length: 30
-	"""
-
-
-MerchantsPersonalIdentifiers = list[MerchantsPersonalIdentifier]
-"""
-A list of country-specific personal identifiers.
-
-Max items: 5
 """
 
 
@@ -363,6 +336,33 @@ class Ownership(pydantic.BaseModel):
 	"""
 
 
+class PersonalIdentifier(pydantic.BaseModel):
+    """
+    PersonalIdentifier is a schema definition.
+    """
+
+    ref: str
+    """
+	The unique reference for the personal identifier type as defined in the country SDK.
+	Pattern: ^[a-z]{2}\\.[a-z_]+$
+	"""
+
+    value: str
+    """
+	The value of the personal identifier.
+	Min length: 1
+	Max length: 30
+	"""
+
+
+PersonalIdentifiers = list[PersonalIdentifier]
+"""
+A list of country-specific personal identifiers.
+
+Max items: 5
+"""
+
+
 class BasePerson(pydantic.BaseModel):
     """
             Base schema for a Person associated with a Merchant. This can be a legal representative, business owner (ultimatebeneficial owner), or an officer. A legal representative is the Person who registered the Merchant with SumUp.They should always have a `user_id`.
@@ -376,7 +376,7 @@ class BasePerson(pydantic.BaseModel):
 	Read only
 	"""
 
-    address: MerchantsAddress | None = None
+    address: Address | None = None
     """
 	An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
 	Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
@@ -430,7 +430,7 @@ class BasePerson(pydantic.BaseModel):
 	Max length: 60
 	"""
 
-    identifiers: MerchantsPersonalIdentifiers | None = None
+    identifiers: PersonalIdentifiers | None = None
     """
 	A list of country-specific personal identifiers.
 	Max items: 5
@@ -529,7 +529,7 @@ class BusinessProfile(pydantic.BaseModel):
     Business information about the merchant. This information will be visible to the merchant's customers.
     """
 
-    address: MerchantsAddress | None = None
+    address: Address | None = None
     """
 	An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
 	Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
@@ -1663,7 +1663,7 @@ class Company(pydantic.BaseModel):
     Company documentation: https://developer.sumup.com/tools/glossary/merchant#company
     """
 
-    address: MerchantsAddress | None = None
+    address: Address | None = None
     """
 	The company's primary address.
 	Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
@@ -1709,7 +1709,7 @@ class Company(pydantic.BaseModel):
 	Max length: 16
 	"""
 
-    trading_address: MerchantsAddress | None = None
+    trading_address: Address | None = None
     """
 	A trading address is where your suppliers, banks or customers send you correspondence to. Trading address canbe different to the company's registered address (`address`).
 	Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
@@ -3337,7 +3337,7 @@ class Person(pydantic.BaseModel):
 	Read only
 	"""
 
-    address: MerchantsAddress | None = None
+    address: Address | None = None
     """
 	An address somewhere in the world. The address fields used depend on the country conventions. For example, inGreat Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addressesis `state`, whereas in Chile it's `region`.
 	Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported ina country will be ignored.
@@ -3391,7 +3391,7 @@ class Person(pydantic.BaseModel):
 	Max length: 60
 	"""
 
-    identifiers: MerchantsPersonalIdentifiers | None = None
+    identifiers: PersonalIdentifiers | None = None
     """
 	A list of country-specific personal identifiers.
 	Max items: 5
@@ -3442,7 +3442,7 @@ class Location(pydantic.BaseModel):
     Physical Merchant Location with a customer-facing name and address.
     """
 
-    address: MerchantsAddress
+    address: Address
     """
 	Physical address of the Location.
 	Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
