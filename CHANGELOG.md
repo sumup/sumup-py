@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.5](https://github.com/sumup/sumup-py/compare/v0.4.4...v0.4.5) (2026-12-12)
+
+
+### Chores
+
+* synced file(s) with sumup/apis ([#503](https://github.com/sumup/sumup-py/issues/503)) ([0810dbd](https://github.com/sumup/sumup-py/commit/0810dbd937905d1d01af5db8a92d78905bd4c1eb))
+
 ## [0.4.4](https://github.com/sumup/sumup-py/compare/v0.4.3...v0.4.4) (2026-12-09)
 
 
