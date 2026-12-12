@@ -24,6 +24,7 @@ from .._service import (
     serialize_request_data,
 )
 from ..types import (
+    Address,
     BasePerson,
     Branding,
     BusinessProfile,
@@ -33,12 +34,12 @@ from ..types import (
     CompanyIdentifiers,
     ListPersonsResponseBody,
     Merchant,
-    MerchantsAddress,
     MerchantsAttributes,
-    MerchantsPersonalIdentifiers,
     Meta,
     Ownership,
     Person,
+    PersonalIdentifier,
+    PersonalIdentifiers,
     Problem,
     Timestamps,
 )
