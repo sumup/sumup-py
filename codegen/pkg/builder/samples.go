@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/iancoleman/strcase"
 	"github.com/pb33f/go-yaml"
 	"github.com/pb33f/libopenapi/datamodel/high/base"
 	v3 "github.com/pb33f/libopenapi/datamodel/high/v3"
@@ -211,7 +212,7 @@ func requestExamples(operation *v3.Operation) []requestExample {
 
 type sampleArgument struct {
 	name  string
-	value any
+	value string
 }
 
 func (b *Builder) renderSample(
@@ -220,12 +221,13 @@ func (b *Builder) renderSample(
 	method *Method,
 	example requestExample,
 ) (string, error) {
+	var renderer sampleRenderer
 	arguments := make([]sampleArgument, 0)
 	for _, pathParameter := range method.PathParams {
 		parameter := operationParameter(operation.Parameters, pathParameter.Name, "path")
 		value, provided := sampleParameterValue(parameter)
 		arguments = append(arguments, sampleArgument{
-			value: sampleValue(parameterSchema(parameter), value, provided),
+			value: renderer.argument(parameterSchema(parameter), value, provided),
 		})
 	}
 
@@ -249,13 +251,13 @@ func (b *Builder) renderSample(
 			}
 			arguments = append(arguments, sampleArgument{
 				name:  field.FieldName(),
-				value: sampleValue(field.Schema, value, provided),
+				value: renderer.argument(field.Schema, value, provided),
 			})
 		}
 	} else if method.HasBody {
 		mediaType, _ := requestJSONMediaType(operation)
 		arguments = append(arguments, sampleArgument{
-			value: sampleValue(mediaType.Schema, example.value, example.provided),
+			value: renderer.argument(mediaType.Schema, example.value, example.provided),
 		})
 	}
 
@@ -267,14 +269,21 @@ func (b *Builder) renderSample(
 		}
 		arguments = append(arguments, sampleArgument{
 			name:  field.FieldName(),
-			value: sampleValue(field.Schema, value, provided),
+			value: renderer.argument(field.Schema, value, provided),
 		})
 	}
 
 	resourceName := b.resourcePath(tagName)
 	var source strings.Builder
+	if renderer.usesDatetime {
+		source.WriteString("import datetime\n")
+	}
 	source.WriteString("import os\n\n")
-	source.WriteString("import sumup\n\n")
+	source.WriteString("import sumup\n")
+	if renderer.usesSecret {
+		source.WriteString("from sumup.types import Secret\n")
+	}
+	source.WriteString("\n")
 	source.WriteString("client = sumup.Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\n")
 	if method.ResponseType != nil {
 		source.WriteString("result = ")
@@ -290,7 +299,7 @@ func (b *Builder) renderSample(
 		if argument.name != "" {
 			fmt.Fprintf(&source, "%s=", argument.name)
 		}
-		source.WriteString(renderPythonValue(argument.value, "    "))
+		source.WriteString(argument.value)
 		source.WriteString(",\n")
 	}
 	if len(arguments) > 0 {
@@ -493,7 +502,35 @@ func sampleSchemaReadOnly(schema *base.SchemaProxy) bool {
 	return schema != nil && schema.Schema() != nil && schema.Schema().ReadOnly != nil && *schema.Schema().ReadOnly
 }
 
-func renderPythonValue(value any, indent string) string {
+type sampleRenderer struct {
+	usesDatetime bool
+	usesSecret   bool
+}
+
+func (r *sampleRenderer) argument(schema *base.SchemaProxy, raw any, provided bool) string {
+	return r.value(schema, sampleValue(schema, raw, provided), "    ")
+}
+
+func sampleProperty(schema *base.Schema, key string) (string, *base.SchemaProxy) {
+	if schema == nil || schema.Properties == nil {
+		return key, nil
+	}
+	if property, ok := schema.Properties.Get(key); ok {
+		return key, property
+	}
+	// Some examples use line1 where the schema declares line_1.
+	name := strcase.ToSnake(key)
+	if property, ok := schema.Properties.Get(name); ok {
+		return name, property
+	}
+	return key, nil
+}
+
+func (r *sampleRenderer) value(proxy *base.SchemaProxy, value any, indent string) string {
+	var schema *base.Schema
+	if proxy != nil {
+		schema = proxy.Schema()
+	}
 	switch typed := value.(type) {
 	case map[string]any:
 		if len(typed) == 0 {
@@ -507,7 +544,11 @@ func renderPythonValue(value any, indent string) string {
 		var out strings.Builder
 		out.WriteString("{\n")
 		for _, key := range keys {
-			fmt.Fprintf(&out, "%s    %s: %s,\n", indent, strconv.Quote(key), renderPythonValue(typed[key], indent+"    "))
+			name, property := sampleProperty(schema, key)
+			if _, exists := typed[name]; name != key && exists {
+				continue
+			}
+			fmt.Fprintf(&out, "%s    %s: %s,\n", indent, strconv.Quote(name), r.value(property, typed[key], indent+"    "))
 		}
 		out.WriteString(indent)
 		out.WriteString("}")
@@ -518,13 +559,31 @@ func renderPythonValue(value any, indent string) string {
 		}
 		var out strings.Builder
 		out.WriteString("[\n")
+		var items *base.SchemaProxy
+		if schema != nil && schema.Items != nil {
+			items = schema.Items.A
+		}
 		for _, item := range typed {
-			fmt.Fprintf(&out, "%s    %s,\n", indent, renderPythonValue(item, indent+"    "))
+			fmt.Fprintf(&out, "%s    %s,\n", indent, r.value(items, item, indent+"    "))
 		}
 		out.WriteString(indent)
 		out.WriteString("]")
 		return out.String()
 	case string:
+		if schema != nil {
+			switch kind := formatStringType(schema); kind {
+			case "datetime.date", "datetime.datetime", "datetime.time":
+				r.usesDatetime = true
+				// Python 3.10 needs an explicit UTC offset.
+				if strings.HasSuffix(typed, "Z") {
+					typed = strings.TrimSuffix(typed, "Z") + "+00:00"
+				}
+				return fmt.Sprintf("%s.fromisoformat(%q)", kind, typed)
+			case "Secret":
+				r.usesSecret = true
+				return fmt.Sprintf("Secret(%q)", typed)
+			}
+		}
 		return strconv.Quote(typed)
 	case bool:
 		if typed {

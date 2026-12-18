@@ -76,6 +76,25 @@ func TestBuilderSamples(t *testing.T) {
 		t.Fatalf("sample JSON contains internal source field name: %s", encodedSample)
 	}
 
+	for _, tc := range []struct {
+		id   string
+		want []string
+	}{
+		{"CreateCheckout.Checkout", []string{"import datetime", `valid_until=datetime.datetime.fromisoformat("2030-12-31T23:59:59+00:00")`}},
+		{"ListPayoutsV1", []string{"import datetime", "start_date=datetime.date.fromisoformat("}},
+		{"ProcessCheckout.ProcessBoleto", []string{`"line_1":`}},
+		{"UpdateReaderSettings", []string{"from sumup.types import Secret", `"passcode": Secret(`}},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			sample := sampleByID(t, catalog.Samples, tc.id)
+			for _, want := range tc.want {
+				if !strings.Contains(sample.Source, want) {
+					t.Errorf("missing %q in sample:\n%s", want, sample.Source)
+				}
+			}
+		})
+	}
+
 	compilePythonSamples(t, catalog.Samples)
 }
 
