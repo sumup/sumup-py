@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.5](https://github.com/sumup/sumup-py/compare/v0.4.4...v0.4.5) (2026-12-18)
+
+
+### Bug Fixes
+
+* **codegen:** render typed Python arguments in code samples ([#512](https://github.com/sumup/sumup-py/issues/512)) ([15fd091](https://github.com/sumup/sumup-py/commit/15fd09106d52c4f880acd6cfed52647a45de1b41))
+
+
+### Chores
+
+* **deps-dev:** bump ruff from 0.17.6 to 0.17.7 ([#508](https://github.com/sumup/sumup-py/issues/508)) ([6de2f1d](https://github.com/sumup/sumup-py/commit/6de2f1da781dec45c535dbffee0ec1b2bae13df3))
+* **deps-dev:** bump ty from 1.2.0 to 1.4.0 ([#510](https://github.com/sumup/sumup-py/issues/510)) ([3ebba66](https://github.com/sumup/sumup-py/commit/3ebba663c2f4309d6b124bc0944444ad97824c59))
+* **deps:** bump astral-sh/attest-action from 0.0.7 to 0.0.8 ([#507](https://github.com/sumup/sumup-py/issues/507)) ([de292f8](https://github.com/sumup/sumup-py/commit/de292f8a6dca70757ff2ab06c815e8df4b777b24))
+* **deps:** bump github.com/pb33f/libopenapi in /codegen ([#506](https://github.com/sumup/sumup-py/issues/506)) ([d785ce6](https://github.com/sumup/sumup-py/commit/d785ce633b627ba9b2c47ec2503a74609a5a9342))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#505](https://github.com/sumup/sumup-py/issues/505)) ([ca23c9e](https://github.com/sumup/sumup-py/commit/ca23c9e480310d09dd40d8c73b8e671e6dddc012))
+* **deps:** bump reviewdog/action-actionlint from 1.85.0 to 1.85.1 ([#509](https://github.com/sumup/sumup-py/issues/509)) ([15b0bf7](https://github.com/sumup/sumup-py/commit/15b0bf702674ee4871b3036bc214dd13d6669b7b))
+* synced file(s) with sumup/apis ([#503](https://github.com/sumup/sumup-py/issues/503)) ([0810dbd](https://github.com/sumup/sumup-py/commit/0810dbd937905d1d01af5db8a92d78905bd4c1eb))
+* synced file(s) with sumup/apis ([#511](https://github.com/sumup/sumup-py/issues/511)) ([1a5d1a3](https://github.com/sumup/sumup-py/commit/1a5d1a3ddc56a8884239f60c0d1cb097317baac4))
+
 ## [0.4.4](https://github.com/sumup/sumup-py/compare/v0.4.3...v0.4.4) (2026-12-09)
 
 
