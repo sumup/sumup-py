@@ -5173,7 +5173,7 @@ class Role(pydantic.BaseModel):
     permissions: list[str]
     """
 	List of permission granted by this role.
-	Max items: 100
+	Max items: 256
 	"""
 
     updated_at: datetime.datetime
@@ -6210,6 +6210,32 @@ class TransactionEvent(pydantic.BaseModel):
 	"""
 
 
+TransactionEventDetailsStatus = (
+    typing.Literal[
+        "AUTH",
+        "CHARGEBACK_COLLECTED",
+        "CHARGEBACK_REVERSAL",
+        "CHARGE_BACK",
+        "MISMATCHED",
+        "NON_COLLECTION",
+        "PAID_OUT",
+        "PAYOUT_CALCULATED",
+        "PAYOUT_CREATED",
+        "PAYOUT_FAILED",
+        "PENDING",
+        "RECONCILED",
+        "REFUNDED",
+        "REFUND_PENDING",
+        "REPORTED_FRAUD",
+        "RETRIEVAL_REQUEST",
+        "SETTLED",
+        "SETTLED_FOR_DECLINED",
+        "WITHHELD",
+    ]
+    | str
+)
+
+
 class TransactionEventDetails(pydantic.BaseModel):
     """
     Detailed information about a transaction event.
@@ -6254,19 +6280,10 @@ class TransactionEventDetails(pydantic.BaseModel):
 	Consecutive number of the installment that is paid. Applicable only to payout events, i.e. `event_type =PAYOUT`.
 	"""
 
-    status: TransactionEventStatus | None = None
+    status: TransactionEventDetailsStatus | None = None
     """
-	Status of the transaction event.
-	
-	Not every value is used for every event type.
-	
-	- `PENDING`: The event has been created but is not final yet. Used for events that are still being processed andwhose final outcome is not known yet.
-	- `SCHEDULED`: The event is planned for a future payout cycle but has not been executed yet. This applies topayout events before money is actually sent out.
-	- `RECONCILED`: The underlying payment has been matched with settlement data and is ready to continue through payoutprocessing, but the funds have not been paid out yet. This applies to payout events.
-	- `PAID_OUT`: The payout event has been completed and the funds were included in a merchant payout.
-	- `REFUNDED`: A refund event has been accepted and recorded in the refund flow. This is the status returned forrefund events once the transaction amount is being or has been returned to the payer.
-	- `SUCCESSFUL`: The event completed successfully. Use this as the generic terminal success status for event typesthat do not expose a more specific business outcome such as `PAID_OUT` or `REFUNDED`.
-	- `FAILED`: The event could not be completed. Typical examples are a payout that could not be executed oran event that was rejected during processing.
+	Status of a detailed transaction event in `transaction_events`.
+	For example, a payout can have status `PAYOUT_CREATED` here while its status in `events` is `SCHEDULED`.
 	"""
 
     timestamp: datetime.datetime | None = None

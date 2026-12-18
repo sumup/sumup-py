@@ -58,6 +58,7 @@ from ..types import (
     TransactionCheckoutInfo,
     TransactionEvent,
     TransactionEventDetails,
+    TransactionEventDetailsStatus,
     TransactionEventStatus,
     TransactionEventType,
     TransactionFull,
