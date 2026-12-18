@@ -37,7 +37,7 @@ class CreateMerchantRoleBodyInput(typing_extensions.TypedDict, total=False):
     permissions: typing_extensions.Required[
         typing_extensions.Annotated[
             typing.Sequence[str],
-            typing_extensions.Doc("User's permissions.\nMin items: 1\nMax items: 100"),
+            typing_extensions.Doc("User's permissions.\nMin items: 1\nMax items: 256"),
         ]
     ]
     description: typing_extensions.NotRequired[
@@ -71,7 +71,7 @@ class UpdateMerchantRoleBodyInput(typing_extensions.TypedDict, total=False):
     permissions: typing_extensions.NotRequired[
         typing_extensions.Annotated[
             typing.Sequence[str],
-            typing_extensions.Doc("User's permissions.\nMin items: 1\nMax items: 100"),
+            typing_extensions.Doc("User's permissions.\nMin items: 1\nMax items: 256"),
         ]
     ]
 
