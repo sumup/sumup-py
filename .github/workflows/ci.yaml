@@ -30,7 +30,7 @@ jobs:
         run: uv run ruff format --check
 
       - name: Type check
-        run: uv run ty check
+        run: TY_UV=scripts uv run --locked ty check
 
   test:
     name: Test (Python ${{ matrix.python-version }})

@@ -17,7 +17,7 @@ fmt:
 [group('lint')]
 check:
     uv run ruff check
-    uv run ty check
+    TY_UV=scripts uv run --locked ty check
 
 # Check and auto-fix py files
 [group('lint')]

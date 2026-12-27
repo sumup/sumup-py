@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["flask"]
+# [tool.ty.environment]
+# extra-paths = ["../.."]
 # ///
 """Run with: uv run --with-editable . examples/events-flask/main.py"""
 
