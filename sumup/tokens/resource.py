@@ -3,7 +3,7 @@
 """
 Merchant tokens let your application accept card-present payments with SumUp SDKs that support token-based authentication. Use them when you want users to sign in to your application with your own authentication, then accept payments for a SumUp merchant account.
 
-Create tokens on your backend using one of the [supported authentication methods](https://developer.sumup.com/api/authentication). Keep your authentication credentials on your backend. Return only the short-lived merchant token to your application and pass its `access_token` to the SDK.
+Create tokens on your backend using one of the [supported authentication methods](https://developer.sumup.com/resources/authorization/). Keep your authentication credentials on your backend. Return only the short-lived merchant token to your application and pass its `access_token` to the SDK.
 
 Before returning a token, authenticate the user in your application and check that they can accept payments for the requested merchant account. A merchant token is limited to that account and the requested actions, and does not grant permissions beyond those of the identity that created it.
 
@@ -67,7 +67,7 @@ class TokensResource(Resource):
 
         Creates a short-lived token for the merchant account identified by `merchant_code` and the requested actions.
 
-        Call this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/api/authentication). Youmust have access to the merchant account. Before returning the token, check that the user signed in to yourapplication is allowed to accept payments for that account.
+        Call this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/resources/authorization/). Youmust have access to the merchant account. Before returning the token, check that the user signed in to yourapplication is allowed to accept payments for that account.
 
         Pass the returned `access_token` to the SDK. The token expires 15 minutes after creation; use `expires_in` forits remaining lifetime. To continue after it expires, create a new token through this endpoint.
 
@@ -136,7 +136,7 @@ class AsyncTokensResource(AsyncResource):
 
         Creates a short-lived token for the merchant account identified by `merchant_code` and the requested actions.
 
-        Call this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/api/authentication). Youmust have access to the merchant account. Before returning the token, check that the user signed in to yourapplication is allowed to accept payments for that account.
+        Call this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/resources/authorization/). Youmust have access to the merchant account. Before returning the token, check that the user signed in to yourapplication is allowed to accept payments for that account.
 
         Pass the returned `access_token` to the SDK. The token expires 15 minutes after creation; use `expires_in` forits remaining lifetime. To continue after it expires, create a new token through this endpoint.
 
