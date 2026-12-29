@@ -526,7 +526,7 @@ class Branding(pydantic.BaseModel):
 
 class BusinessProfile(pydantic.BaseModel):
     """
-    Business information about the merchant. This information will be visible to the merchant's customers.
+    A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevanceand is voluntarily provided by Users for their Merchant.
     """
 
     address: Address | None = None
@@ -1718,7 +1718,6 @@ class Company(pydantic.BaseModel):
     website: str | None = None
     """
 	HTTP(S) URL of the company's website.
-	Format: uri
 	Min length: 1
 	Max length: 255
 	"""
@@ -3908,7 +3907,7 @@ class Merchant(pydantic.BaseModel):
 
     business_profile: BusinessProfile | None = None
     """
-	Business information about the merchant. This information will be visible to the merchant's customers.
+	A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevanceand is voluntarily provided by Users for their Merchant.
 	"""
 
     business_type: str | None = None
