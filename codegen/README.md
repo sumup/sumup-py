@@ -16,7 +16,9 @@ just generate
 
 ## Python Code Samples
 
-The `samples` command generates a deterministic, versioned JSON catalog from the same intermediate representation used to generate the SDK. Each entry contains a complete Python program, and named OpenAPI request examples produce separate entries.
+The `samples` command generates a deterministic, versioned JSON catalog from the same intermediate representation used to generate the SDK. Each request sample contains a complete Python program, and named OpenAPI request examples produce separate entries.
+
+Each webhook sample uses the POST operation ID as its ID and includes the event name in `eventType` instead of a request `path`. It shows which event to select in the SumUp Dashboard and how to register a callback for it.
 
 Generate the catalog from the repository root with:
 

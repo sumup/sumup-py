@@ -37,6 +37,7 @@ type OneOfDeclaration struct {
 // EventDefinition describes a typed event notification generated from an
 // OpenAPI webhook operation.
 type EventDefinition struct {
+	OperationID        string
 	RegistrationMethod string
 	ObjectKind         string
 	ClassName          string

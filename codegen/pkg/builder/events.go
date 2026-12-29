@@ -61,6 +61,7 @@ func (b *Builder) collectEvents() error {
 		}
 
 		events = append(events, EventDefinition{
+			OperationID:        operation.OperationId,
 			RegistrationMethod: "on_" + strcase.ToSnake(name),
 			ObjectKind:         objectKind,
 			ClassName:          strcase.ToCamel(name) + "Event",
