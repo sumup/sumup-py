@@ -33,7 +33,7 @@ type SDK struct {
 	Version string `json:"version"`
 }
 
-// Sample is a complete Python program for one OpenAPI operation example.
+// Sample shows how to call an API operation or handle a webhook.
 type Sample struct {
 	ID          string `json:"id"`
 	OperationID string `json:"operationId"`
@@ -41,7 +41,8 @@ type Sample struct {
 	Summary     string `json:"summary,omitempty"`
 	Description string `json:"description,omitempty"`
 	HTTPMethod  string `json:"httpMethod"`
-	Path        string `json:"path"`
+	Path        string `json:"path,omitempty"`
+	EventType   string `json:"eventType,omitempty"`
 	Source      string `json:"sample"`
 }
 
@@ -102,6 +103,30 @@ func (b *Builder) Samples(sdkVersion string) (*SampleCatalog, error) {
 			}
 			samples = append(samples, operationSamples...)
 		}
+	}
+
+	for _, event := range b.events {
+		source := fmt.Sprintf(`import os
+
+from sumup import Sumup
+from sumup.events import %[1]s
+
+client = Sumup(api_key=os.environ["SUMUP_API_KEY"])
+events = client.events_handler(os.environ["SUMUP_EVENT_SECRET"], lambda event: None)
+
+
+# Select %[3]s under Event destinations in the SumUp Dashboard.
+@events.%[2]s
+def handle_event(event: %[1]s) -> None:
+    print(event.id)
+`, event.ClassName, event.RegistrationMethod, event.EventType)
+		samples = append(samples, Sample{
+			ID:          event.OperationID,
+			OperationID: event.OperationID,
+			HTTPMethod:  "POST",
+			EventType:   event.EventType,
+			Source:      source,
+		})
 	}
 
 	slices.SortFunc(samples, func(a, b Sample) int {

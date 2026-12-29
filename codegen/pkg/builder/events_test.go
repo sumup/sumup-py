@@ -54,6 +54,7 @@ func TestCollectEvents(t *testing.T) {
 
 	want := []EventDefinition{
 		{
+			OperationID:        "MemberUpdatedWebhook",
 			RegistrationMethod: "on_member_updated",
 			ClassName:          "MemberUpdatedEvent",
 			ObjectKind:         "member",
@@ -62,6 +63,7 @@ func TestCollectEvents(t *testing.T) {
 			Description:        "Sent when a member changes.",
 		},
 		{
+			OperationID:        "ReaderCreatedWebhook",
 			RegistrationMethod: "on_reader_created",
 			ClassName:          "ReaderCreatedEvent",
 			ObjectKind:         "reader",
