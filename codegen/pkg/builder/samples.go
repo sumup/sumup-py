@@ -115,11 +115,10 @@ client = Sumup(api_key=os.environ["SUMUP_API_KEY"])
 events = client.events_handler(os.environ["SUMUP_EVENT_SECRET"], lambda event: None)
 
 
-# Select %[3]s under Event destinations in the SumUp Dashboard.
 @events.%[2]s
 def handle_event(event: %[1]s) -> None:
     print(event.id)
-`, event.ClassName, event.RegistrationMethod, event.EventType)
+`, event.ClassName, event.RegistrationMethod)
 		samples = append(samples, Sample{
 			ID:          event.OperationID,
 			OperationID: event.OperationID,
