@@ -2838,7 +2838,7 @@ class ErrorForbidden(pydantic.BaseModel):
 	"""
 
 
-EventObjectType = typing.Literal["member", "reader"] | str
+EventObjectType = typing.Literal["checkout", "member", "reader", "role", "sale"] | str
 
 
 class EventObject(pydantic.BaseModel):

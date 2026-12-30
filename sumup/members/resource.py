@@ -57,7 +57,7 @@ class CreateMerchantMemberBodyInput(typing_extensions.TypedDict, total=False):
         typing_extensions.Annotated[
             typing.Sequence[str],
             typing_extensions.Doc(
-                "List of roles to assign to the new member.\nMin items: 1\nMax items: 124"
+                "List of roles to assign to the new member.\nUnique items only\nMin items: 1\nMax items: 124"
             ),
         ]
     ]
@@ -149,7 +149,8 @@ class UpdateMerchantMemberBodyInput(typing_extensions.TypedDict, total=False):
     ]
     roles: typing_extensions.NotRequired[
         typing_extensions.Annotated[
-            typing.Sequence[str], typing_extensions.Doc("Min items: 1\nMax items: 124")
+            typing.Sequence[str],
+            typing_extensions.Doc("Unique items only\nMin items: 1\nMax items: 124"),
         ]
     ]
     user: typing_extensions.NotRequired[
