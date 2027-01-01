@@ -3602,7 +3602,7 @@ class MembershipUser(pydantic.BaseModel):
     service_account_user: bool
     """
 	True if the user is a service account.
-	Deprecated: Rely on `type` instead.
+	Deprecated: this operation is deprecated
 	"""
 
     type: UserType
@@ -3613,7 +3613,7 @@ class MembershipUser(pydantic.BaseModel):
     virtual_user: bool
     """
 	True if the user is a virtual user (operator).
-	Deprecated: Rely on `type` instead.
+	Deprecated: this operation is deprecated
 	"""
 
     classic: MembershipUserClassic | None = None
@@ -3665,7 +3665,7 @@ class Member(pydantic.BaseModel):
     permissions: list[str]
     """
 	User's permissions.
-	Deprecated: Permissions include only legacy permissions, please use roles instead. Member access is based on roles withina given resource and the permissions these roles grant.
+	Deprecated: this operation is deprecated
 	"""
 
     roles: list[str]
@@ -3769,7 +3769,7 @@ class Membership(pydantic.BaseModel):
     permissions: list[str]
     """
 	User's permissions.
-	Deprecated: Permissions include only legacy permissions, please use roles instead. Member access is based on their roleswithin a given resource and the permissions these roles grant.
+	Deprecated: this operation is deprecated
 	"""
 
     resource: MembershipResource
