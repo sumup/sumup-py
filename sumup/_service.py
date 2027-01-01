@@ -1,5 +1,4 @@
 import datetime
-import logging
 import platform
 import sys
 import typing
@@ -92,14 +91,12 @@ def _runtime_headers() -> tuple[tuple[str, str], ...]:
 class Resource(BaseResource):
     _client: httpx.Client
 
-    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+    def __init__(self, client: httpx.Client) -> None:
         self._client = client
-        self._logger = logger
 
 
 class AsyncResource(BaseResource):
     _client: httpx.AsyncClient
 
-    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+    def __init__(self, client: httpx.AsyncClient) -> None:
         self._client = client
-        self._logger = logger

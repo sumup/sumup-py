@@ -82,7 +82,7 @@ A closed client cannot be reused.
 
 SDK logging is off by default. Pass a standard Python logger to `Sumup` or `AsyncSumup`, for example `Sumup(logger=logging.getLogger("sumup"))`.
 
-Each response with a valid `Deprecation` or `Sunset` date produces a `sumup.api.deprecation` warning when logging is enabled. The warning includes the operation ID, available dates, and any replacement and documentation links. Use your logger to filter or limit repeated warnings.
+When logging is enabled, the SDK logs “SumUp API deprecation notice” at warning level for each response with a valid `Deprecation` or `Sunset` date. The warning includes the dates and any documentation and replacement links provided by the API. Use your logger to filter or limit repeated warnings.
 
 ### Handling errors
 

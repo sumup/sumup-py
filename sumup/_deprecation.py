@@ -7,12 +7,7 @@ from email.utils import parsedate_to_datetime
 import httpx
 
 
-def log_deprecation(
-    logger: logging.Logger | None, operation_id: str, headers: httpx.Headers
-) -> None:
-    if logger is None:
-        return
-
+def log_deprecation(logger: logging.Logger, headers: httpx.Headers) -> None:
     deprecated_at = sunset_at = None
     if match := re.fullmatch(r"@(-?[0-9]{1,15})", headers.get("deprecation", "")):
         try:
@@ -35,12 +30,21 @@ def log_deprecation(
         )
     }
     details = {
-        "operation_id": operation_id,
         "deprecated_at": deprecated_at.isoformat() if deprecated_at else None,
         "sunset_at": sunset_at.isoformat() if sunset_at else None,
         "successor_version": links.get("successor-version"),
         "documentation": links.get("deprecation"),
     }
+    message = "SumUp API deprecation notice."
+    if deprecated_at:
+        message += f" Deprecated as of {details['deprecated_at']}."
+    if sunset_at:
+        message += f" Scheduled for removal on {details['sunset_at']}."
+    if successor := details["successor_version"]:
+        message += f" Use {successor} instead."
+    if documentation := details["documentation"]:
+        message += f" See {documentation}"
+
     # Diagnostics must not interrupt payments or mask API errors.
     with suppress(Exception):
-        logger.warning("sumup.api.deprecation %s", details, extra=details)
+        logger.warning(message, extra=details)

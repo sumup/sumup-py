@@ -7,14 +7,12 @@ Retrieve structured receipt data for a transaction, including payment, merchant,
 from __future__ import annotations
 
 import datetime
-import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -42,8 +40,8 @@ from ..types import (
 class ReceiptsResource(Resource):
     """API resource for the Receipts endpoints."""
 
-    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
-        super().__init__(client, logger)
+    def __init__(self, client: httpx.Client) -> None:
+        super().__init__(client)
 
     def get(
         self,
@@ -79,7 +77,6 @@ class ReceiptsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReceipt", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Receipt).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -101,8 +98,8 @@ class ReceiptsResource(Resource):
 class AsyncReceiptsResource(AsyncResource):
     """Async API resource for the Receipts endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
-        super().__init__(client, logger)
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        super().__init__(client)
 
     async def get(
         self,
@@ -138,7 +135,6 @@ class AsyncReceiptsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReceipt", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Receipt).validate_python(resp.json())
         elif resp.status_code == 400:

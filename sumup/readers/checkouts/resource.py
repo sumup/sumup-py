@@ -7,14 +7,12 @@ Create, retrieve, and terminate payments on a card reader.
 from __future__ import annotations
 
 import datetime
-import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from ..._deprecation import log_deprecation
 from ..._exceptions import APIError, _wrap_request_errors
 from ..._service import (
     NOT_GIVEN,
@@ -261,8 +259,8 @@ class CreateReaderCheckoutBodyInput(typing_extensions.TypedDict, total=False):
 class ReaderCheckoutsResource(Resource):
     """API resource for the ReaderCheckouts endpoints."""
 
-    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
-        super().__init__(client, logger)
+    def __init__(self, client: httpx.Client) -> None:
+        super().__init__(client)
 
     def create_on_go(
         self,
@@ -307,7 +305,6 @@ class ReaderCheckoutsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateGoReaderCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ReaderPaymentResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -401,7 +398,6 @@ class ReaderCheckoutsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateReaderCheckout", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(CreateReaderCheckoutResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -501,7 +497,6 @@ class ReaderCheckoutsResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/terminate",
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateReaderTerminate", resp.headers)
         if resp.status_code == 202:
             return
         elif resp.status_code == 400:
@@ -592,7 +587,6 @@ class ReaderCheckoutsResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout/{checkout_id}",
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReaderCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(GetReaderCheckoutResponse).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -626,8 +620,8 @@ class ReaderCheckoutsResource(Resource):
 class AsyncReaderCheckoutsResource(AsyncResource):
     """Async API resource for the ReaderCheckouts endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
-        super().__init__(client, logger)
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        super().__init__(client)
 
     async def create_on_go(
         self,
@@ -672,7 +666,6 @@ class AsyncReaderCheckoutsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateGoReaderCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ReaderPaymentResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -766,7 +759,6 @@ class AsyncReaderCheckoutsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateReaderCheckout", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(CreateReaderCheckoutResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -868,7 +860,6 @@ class AsyncReaderCheckoutsResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/terminate",
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateReaderTerminate", resp.headers)
         if resp.status_code == 202:
             return
         elif resp.status_code == 400:
@@ -959,7 +950,6 @@ class AsyncReaderCheckoutsResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout/{checkout_id}",
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReaderCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(GetReaderCheckoutResponse).validate_python(resp.json())
         elif resp.status_code == 401:

@@ -7,14 +7,12 @@ A reader represents a device that accepts payments. You can use the SumUp Solo t
 from __future__ import annotations
 
 import datetime
-import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -106,10 +104,10 @@ class ListReaders200Response(pydantic.BaseModel):
 class ReadersResource(Resource):
     """API resource for the Readers endpoints."""
 
-    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
-        super().__init__(client, logger)
-        self.checkouts = ReaderCheckoutsResource(client, self._logger)
-        self.settings = ReaderSettingsResource(client, self._logger)
+    def __init__(self, client: httpx.Client) -> None:
+        super().__init__(client)
+        self.checkouts = ReaderCheckoutsResource(client)
+        self.settings = ReaderSettingsResource(client)
 
     def list(
         self, merchant_code: str, headers: HeaderTypes | None = None
@@ -132,7 +130,6 @@ class ReadersResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers",
                 headers=headers,
             )
-        log_deprecation(self._logger, "ListReaders", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListReaders200Response).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -178,7 +175,6 @@ class ReadersResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateReader", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Reader).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -213,7 +209,6 @@ class ReadersResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}",
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReader", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Reader).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -242,7 +237,6 @@ class ReadersResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}",
                 headers=headers,
             )
-        log_deprecation(self._logger, "DeleteReader", resp.headers)
         if resp.status_code == 200:
             return
         elif resp.status_code == 404:
@@ -289,7 +283,6 @@ class ReadersResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "UpdateReader", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Reader).validate_python(resp.json())
         elif resp.status_code == 403:
@@ -347,7 +340,6 @@ class ReadersResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/status",
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReaderStatus", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(StatusResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -401,10 +393,10 @@ class ReadersResource(Resource):
 class AsyncReadersResource(AsyncResource):
     """Async API resource for the Readers endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
-        super().__init__(client, logger)
-        self.checkouts = AsyncReaderCheckoutsResource(client, self._logger)
-        self.settings = AsyncReaderSettingsResource(client, self._logger)
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        super().__init__(client)
+        self.checkouts = AsyncReaderCheckoutsResource(client)
+        self.settings = AsyncReaderSettingsResource(client)
 
     async def list(
         self, merchant_code: str, headers: HeaderTypes | None = None
@@ -427,7 +419,6 @@ class AsyncReadersResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers",
                 headers=headers,
             )
-        log_deprecation(self._logger, "ListReaders", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListReaders200Response).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -473,7 +464,6 @@ class AsyncReadersResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "CreateReader", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Reader).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -510,7 +500,6 @@ class AsyncReadersResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}",
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReader", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Reader).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -539,7 +528,6 @@ class AsyncReadersResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}",
                 headers=headers,
             )
-        log_deprecation(self._logger, "DeleteReader", resp.headers)
         if resp.status_code == 200:
             return
         elif resp.status_code == 404:
@@ -586,7 +574,6 @@ class AsyncReadersResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        log_deprecation(self._logger, "UpdateReader", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Reader).validate_python(resp.json())
         elif resp.status_code == 403:
@@ -644,7 +631,6 @@ class AsyncReadersResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/status",
                 headers=headers,
             )
-        log_deprecation(self._logger, "GetReaderStatus", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(StatusResponse).validate_python(resp.json())
         elif resp.status_code == 400:

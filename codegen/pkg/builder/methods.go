@@ -33,7 +33,6 @@ type Method struct {
 	DeprecationNotice string
 	Deprecated        bool
 	Method            string
-	OperationID       string
 	FunctionName      string
 	ResponseType      *string
 	Path              string
@@ -257,7 +256,6 @@ func (b *Builder) operationToMethod(method, path string, o *v3.Operation) (*Meth
 		DeprecationNotice: notice,
 		Deprecated:        o.Deprecated != nil && *o.Deprecated,
 		Method:            strings.ToLower(method),
-		OperationID:       o.OperationId,
 		FunctionName:      methodName,
 		ResponseType:      respType,
 		Path:              pathBuilder(path),
