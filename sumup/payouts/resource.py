@@ -15,6 +15,7 @@ import httpx
 import pydantic
 import typing_extensions
 
+from .._deprecation import Deprecations
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -42,8 +43,8 @@ ListPayoutsV1ParamsOrderInput = typing.Literal["asc", "desc"] | str
 class PayoutsResource(Resource):
     """API resource for the Payouts endpoints."""
 
-    def __init__(self, client: httpx.Client) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     def list(
         self,
@@ -92,6 +93,7 @@ class PayoutsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
+        self._deprecations.report("ListPayoutsV1", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(FinancialPayouts).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -109,8 +111,8 @@ class PayoutsResource(Resource):
 class AsyncPayoutsResource(AsyncResource):
     """Async API resource for the Payouts endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     async def list(
         self,
@@ -159,6 +161,7 @@ class AsyncPayoutsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
+        self._deprecations.report("ListPayoutsV1", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(FinancialPayouts).validate_python(resp.json())
         elif resp.status_code == 400:

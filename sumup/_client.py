@@ -6,6 +6,7 @@ from types import TracebackType
 import httpx
 from typing_extensions import Self
 
+from ._deprecation import DeprecationHandler, Deprecations, log_deprecation
 from ._service import AsyncResource, Resource, runtime_headers
 
 if typing.TYPE_CHECKING:
@@ -49,6 +50,7 @@ class Sumup(Resource):
         api_key: str | None = None,
         base_url: str = BASE_URL,
         timeout: TimeoutType | None = None,
+        deprecation_handler: DeprecationHandler | None = log_deprecation,
     ) -> None:
         self.api_key = api_key or os.getenv("SUMUP_API_KEY")
         super().__init__(
@@ -61,7 +63,8 @@ class Sumup(Resource):
                     "Authorization": f"Bearer {self.api_key}",
                     **runtime_headers(),
                 },
-            )
+            ),
+            Deprecations(deprecation_handler),
         )
 
     def close(self) -> None:
@@ -167,84 +170,84 @@ class Sumup(Resource):
         """Access the Checkouts API endpoints."""
         from .checkouts.resource import CheckoutsResource
 
-        return CheckoutsResource(self._client)
+        return CheckoutsResource(self._client, self._deprecations)
 
     @property
     def customers(self) -> CustomersResource:
         """Access the Customers API endpoints."""
         from .customers.resource import CustomersResource
 
-        return CustomersResource(self._client)
+        return CustomersResource(self._client, self._deprecations)
 
     @property
     def members(self) -> MembersResource:
         """Access the Members API endpoints."""
         from .members.resource import MembersResource
 
-        return MembersResource(self._client)
+        return MembersResource(self._client, self._deprecations)
 
     @property
     def memberships(self) -> MembershipsResource:
         """Access the Memberships API endpoints."""
         from .memberships.resource import MembershipsResource
 
-        return MembershipsResource(self._client)
+        return MembershipsResource(self._client, self._deprecations)
 
     @property
     def merchants(self) -> MerchantsResource:
         """Access the Merchants API endpoints."""
         from .merchants.resource import MerchantsResource
 
-        return MerchantsResource(self._client)
+        return MerchantsResource(self._client, self._deprecations)
 
     @property
     def payouts(self) -> PayoutsResource:
         """Access the Payouts API endpoints."""
         from .payouts.resource import PayoutsResource
 
-        return PayoutsResource(self._client)
+        return PayoutsResource(self._client, self._deprecations)
 
     @property
     def readers(self) -> ReadersResource:
         """Access the Readers API endpoints."""
         from .readers.resource import ReadersResource
 
-        return ReadersResource(self._client)
+        return ReadersResource(self._client, self._deprecations)
 
     @property
     def receipts(self) -> ReceiptsResource:
         """Access the Receipts API endpoints."""
         from .receipts.resource import ReceiptsResource
 
-        return ReceiptsResource(self._client)
+        return ReceiptsResource(self._client, self._deprecations)
 
     @property
     def roles(self) -> RolesResource:
         """Access the Roles API endpoints."""
         from .roles.resource import RolesResource
 
-        return RolesResource(self._client)
+        return RolesResource(self._client, self._deprecations)
 
     @property
     def sales(self) -> SalesResource:
         """Access the Sales API endpoints."""
         from .sales.resource import SalesResource
 
-        return SalesResource(self._client)
+        return SalesResource(self._client, self._deprecations)
 
     @property
     def tokens(self) -> TokensResource:
         """Access the Tokens API endpoints."""
         from .tokens.resource import TokensResource
 
-        return TokensResource(self._client)
+        return TokensResource(self._client, self._deprecations)
 
     @property
     def transactions(self) -> TransactionsResource:
         """Access the Transactions API endpoints."""
         from .transactions.resource import TransactionsResource
 
-        return TransactionsResource(self._client)
+        return TransactionsResource(self._client, self._deprecations)
 
 
 class AsyncSumup(AsyncResource):
@@ -253,6 +256,7 @@ class AsyncSumup(AsyncResource):
         api_key: str | None = None,
         base_url: str = BASE_URL,
         timeout: TimeoutType | None = None,
+        deprecation_handler: DeprecationHandler | None = log_deprecation,
     ) -> None:
         self.api_key = api_key or os.getenv("SUMUP_API_KEY")
         super().__init__(
@@ -265,7 +269,8 @@ class AsyncSumup(AsyncResource):
                     "Authorization": f"Bearer {self.api_key}",
                     **runtime_headers(),
                 },
-            )
+            ),
+            Deprecations(deprecation_handler),
         )
 
     async def aclose(self) -> None:
@@ -371,81 +376,81 @@ class AsyncSumup(AsyncResource):
         """Access the Checkouts API endpoints."""
         from .checkouts.resource import AsyncCheckoutsResource
 
-        return AsyncCheckoutsResource(self._client)
+        return AsyncCheckoutsResource(self._client, self._deprecations)
 
     @property
     def customers(self) -> AsyncCustomersResource:
         """Access the Customers API endpoints."""
         from .customers.resource import AsyncCustomersResource
 
-        return AsyncCustomersResource(self._client)
+        return AsyncCustomersResource(self._client, self._deprecations)
 
     @property
     def members(self) -> AsyncMembersResource:
         """Access the Members API endpoints."""
         from .members.resource import AsyncMembersResource
 
-        return AsyncMembersResource(self._client)
+        return AsyncMembersResource(self._client, self._deprecations)
 
     @property
     def memberships(self) -> AsyncMembershipsResource:
         """Access the Memberships API endpoints."""
         from .memberships.resource import AsyncMembershipsResource
 
-        return AsyncMembershipsResource(self._client)
+        return AsyncMembershipsResource(self._client, self._deprecations)
 
     @property
     def merchants(self) -> AsyncMerchantsResource:
         """Access the Merchants API endpoints."""
         from .merchants.resource import AsyncMerchantsResource
 
-        return AsyncMerchantsResource(self._client)
+        return AsyncMerchantsResource(self._client, self._deprecations)
 
     @property
     def payouts(self) -> AsyncPayoutsResource:
         """Access the Payouts API endpoints."""
         from .payouts.resource import AsyncPayoutsResource
 
-        return AsyncPayoutsResource(self._client)
+        return AsyncPayoutsResource(self._client, self._deprecations)
 
     @property
     def readers(self) -> AsyncReadersResource:
         """Access the Readers API endpoints."""
         from .readers.resource import AsyncReadersResource
 
-        return AsyncReadersResource(self._client)
+        return AsyncReadersResource(self._client, self._deprecations)
 
     @property
     def receipts(self) -> AsyncReceiptsResource:
         """Access the Receipts API endpoints."""
         from .receipts.resource import AsyncReceiptsResource
 
-        return AsyncReceiptsResource(self._client)
+        return AsyncReceiptsResource(self._client, self._deprecations)
 
     @property
     def roles(self) -> AsyncRolesResource:
         """Access the Roles API endpoints."""
         from .roles.resource import AsyncRolesResource
 
-        return AsyncRolesResource(self._client)
+        return AsyncRolesResource(self._client, self._deprecations)
 
     @property
     def sales(self) -> AsyncSalesResource:
         """Access the Sales API endpoints."""
         from .sales.resource import AsyncSalesResource
 
-        return AsyncSalesResource(self._client)
+        return AsyncSalesResource(self._client, self._deprecations)
 
     @property
     def tokens(self) -> AsyncTokensResource:
         """Access the Tokens API endpoints."""
         from .tokens.resource import AsyncTokensResource
 
-        return AsyncTokensResource(self._client)
+        return AsyncTokensResource(self._client, self._deprecations)
 
     @property
     def transactions(self) -> AsyncTransactionsResource:
         """Access the Transactions API endpoints."""
         from .transactions.resource import AsyncTransactionsResource
 
-        return AsyncTransactionsResource(self._client)
+        return AsyncTransactionsResource(self._client, self._deprecations)

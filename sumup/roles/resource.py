@@ -13,6 +13,7 @@ import httpx
 import pydantic
 import typing_extensions
 
+from .._deprecation import Deprecations
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -87,8 +88,8 @@ class ListMerchantRoles200Response(pydantic.BaseModel):
 class RolesResource(Resource):
     """API resource for the Roles endpoints."""
 
-    def __init__(self, client: httpx.Client) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     def list(
         self, merchant_code: str, headers: HeaderTypes | None = None
@@ -111,6 +112,7 @@ class RolesResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/roles",
                 headers=headers,
             )
+        self._deprecations.report("ListMerchantRoles", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListMerchantRoles200Response).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -156,6 +158,7 @@ class RolesResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
+        self._deprecations.report("CreateMerchantRole", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Role).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -184,6 +187,7 @@ class RolesResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/roles/{role_id}",
                 headers=headers,
             )
+        self._deprecations.report("GetMerchantRole", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Role).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -211,6 +215,7 @@ class RolesResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/roles/{role_id}",
                 headers=headers,
             )
+        self._deprecations.report("DeleteMerchantRole", resp.headers)
         if resp.status_code == 200:
             return
         elif resp.status_code == 400:
@@ -260,6 +265,7 @@ class RolesResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
+        self._deprecations.report("UpdateMerchantRole", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Role).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -273,8 +279,8 @@ class RolesResource(Resource):
 class AsyncRolesResource(AsyncResource):
     """Async API resource for the Roles endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     async def list(
         self, merchant_code: str, headers: HeaderTypes | None = None
@@ -297,6 +303,7 @@ class AsyncRolesResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/roles",
                 headers=headers,
             )
+        self._deprecations.report("ListMerchantRoles", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListMerchantRoles200Response).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -342,6 +349,7 @@ class AsyncRolesResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
+        self._deprecations.report("CreateMerchantRole", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Role).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -372,6 +380,7 @@ class AsyncRolesResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/roles/{role_id}",
                 headers=headers,
             )
+        self._deprecations.report("GetMerchantRole", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Role).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -399,6 +408,7 @@ class AsyncRolesResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/roles/{role_id}",
                 headers=headers,
             )
+        self._deprecations.report("DeleteMerchantRole", resp.headers)
         if resp.status_code == 200:
             return
         elif resp.status_code == 400:
@@ -448,6 +458,7 @@ class AsyncRolesResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
+        self._deprecations.report("UpdateMerchantRole", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Role).validate_python(resp.json())
         elif resp.status_code == 400:

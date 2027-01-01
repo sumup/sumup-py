@@ -5,6 +5,7 @@ import typing
 import httpx
 from typing_extensions import Self
 
+from ._deprecation import Deprecations, DeprecationHandler, log_deprecation
 from ._service import Resource, AsyncResource, runtime_headers
 if typing.TYPE_CHECKING:
     from .events import AsyncEventCallback, AsyncEventsHandler, EventBody, EventCallback, EventNotification, EventsHandler
@@ -31,6 +32,7 @@ class Sumup(Resource):
         api_key: str | None = None,
         base_url: str = BASE_URL,
         timeout: TimeoutType | None = None,
+        deprecation_handler: DeprecationHandler | None = log_deprecation,
     ) -> None:
         self.api_key = api_key or os.getenv("SUMUP_API_KEY")
         super().__init__(httpx.Client(
@@ -42,7 +44,7 @@ class Sumup(Resource):
 				"Authorization": f"Bearer {self.api_key}",
 				**runtime_headers(),
 			},
-        ))
+        ), Deprecations(deprecation_handler))
 
     def close(self) -> None:
         """Close the underlying HTTP client and release its connections."""
@@ -146,7 +148,7 @@ class Sumup(Resource):
         """{{ .ShortDocstring }}"""
         from .{{ .Package }}.resource import {{ .Name }}Resource
 
-        return {{ .Name }}Resource(self._client)
+        return {{ .Name }}Resource(self._client, self._deprecations)
 {{- end }}
 
 
@@ -156,6 +158,7 @@ class AsyncSumup(AsyncResource):
         api_key: str | None = None,
         base_url: str = BASE_URL,
         timeout: TimeoutType | None = None,
+        deprecation_handler: DeprecationHandler | None = log_deprecation,
     ) -> None:
         self.api_key = api_key or os.getenv("SUMUP_API_KEY")
         super().__init__(httpx.AsyncClient(
@@ -167,7 +170,7 @@ class AsyncSumup(AsyncResource):
 				"Authorization": f"Bearer {self.api_key}",
 				**runtime_headers(),
 			},
-        ))
+        ), Deprecations(deprecation_handler))
 
     async def aclose(self) -> None:
         """Close the underlying HTTP client and release its connections."""
@@ -271,5 +274,5 @@ class AsyncSumup(AsyncResource):
         """{{ .ShortDocstring }}"""
         from .{{ .Package }}.resource import Async{{ .Name }}Resource
 
-        return Async{{ .Name }}Resource(self._client)
+        return Async{{ .Name }}Resource(self._client, self._deprecations)
 {{- end }}

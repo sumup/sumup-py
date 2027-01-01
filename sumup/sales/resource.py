@@ -25,6 +25,7 @@ import httpx
 import pydantic
 import typing_extensions
 
+from .._deprecation import Deprecations
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -151,8 +152,8 @@ class SearchSalesV10BodyInput(typing_extensions.TypedDict, total=False):
 class SalesResource(Resource):
     """API resource for the Sales endpoints."""
 
-    def __init__(self, client: httpx.Client) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     def list(
         self,
@@ -194,6 +195,7 @@ class SalesResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
+        self._deprecations.report("ListSalesV10", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(SalePage).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -282,6 +284,7 @@ class SalesResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
+        self._deprecations.report("SearchSalesV10", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(SaleSearchResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -330,6 +333,7 @@ class SalesResource(Resource):
                 f"/v1.0/merchants/{merchant_code}/sales/{sale_id}",
                 headers=headers,
             )
+        self._deprecations.report("GetSaleV10", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Sale).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -361,8 +365,8 @@ class SalesResource(Resource):
 class AsyncSalesResource(AsyncResource):
     """Async API resource for the Sales endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     async def list(
         self,
@@ -404,6 +408,7 @@ class AsyncSalesResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
+        self._deprecations.report("ListSalesV10", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(SalePage).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -492,6 +497,7 @@ class AsyncSalesResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
+        self._deprecations.report("SearchSalesV10", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(SaleSearchResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -542,6 +548,7 @@ class AsyncSalesResource(AsyncResource):
                 f"/v1.0/merchants/{merchant_code}/sales/{sale_id}",
                 headers=headers,
             )
+        self._deprecations.report("GetSaleV10", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Sale).validate_python(resp.json())
         elif resp.status_code == 401:

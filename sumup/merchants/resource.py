@@ -13,6 +13,7 @@ import httpx
 import pydantic
 import typing_extensions
 
+from .._deprecation import Deprecations
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -48,8 +49,8 @@ from ..types import (
 class MerchantsResource(Resource):
     """API resource for the Merchants endpoints."""
 
-    def __init__(self, client: httpx.Client) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     def get(self, merchant_code: str, headers: HeaderTypes | None = None) -> Merchant:
         """
@@ -72,6 +73,7 @@ class MerchantsResource(Resource):
                 f"/v1/merchants/{merchant_code}",
                 headers=headers,
             )
+        self._deprecations.report("GetMerchant", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Merchant).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -104,6 +106,7 @@ class MerchantsResource(Resource):
                 f"/v1/merchants/{merchant_code}/persons",
                 headers=headers,
             )
+        self._deprecations.report("ListPersons", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListPersonsResponseBody).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -136,6 +139,7 @@ class MerchantsResource(Resource):
                 f"/v1/merchants/{merchant_code}/persons/{person_id}",
                 headers=headers,
             )
+        self._deprecations.report("GetPerson", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Person).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -149,8 +153,8 @@ class MerchantsResource(Resource):
 class AsyncMerchantsResource(AsyncResource):
     """Async API resource for the Merchants endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient) -> None:
-        super().__init__(client)
+    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
+        super().__init__(client, deprecations)
 
     async def get(self, merchant_code: str, headers: HeaderTypes | None = None) -> Merchant:
         """
@@ -173,6 +177,7 @@ class AsyncMerchantsResource(AsyncResource):
                 f"/v1/merchants/{merchant_code}",
                 headers=headers,
             )
+        self._deprecations.report("GetMerchant", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Merchant).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -205,6 +210,7 @@ class AsyncMerchantsResource(AsyncResource):
                 f"/v1/merchants/{merchant_code}/persons",
                 headers=headers,
             )
+        self._deprecations.report("ListPersons", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListPersonsResponseBody).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -237,6 +243,7 @@ class AsyncMerchantsResource(AsyncResource):
                 f"/v1/merchants/{merchant_code}/persons/{person_id}",
                 headers=headers,
             )
+        self._deprecations.report("GetPerson", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Person).validate_python(resp.json())
         elif resp.status_code == 404:

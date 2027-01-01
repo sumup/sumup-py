@@ -8,6 +8,7 @@ from functools import lru_cache
 import httpx
 
 from ._api_version import __api_version__
+from ._deprecation import Deprecations
 from ._secret import Secret
 from ._version import __version__
 
@@ -91,12 +92,14 @@ def _runtime_headers() -> tuple[tuple[str, str], ...]:
 class Resource(BaseResource):
     _client: httpx.Client
 
-    def __init__(self, client: httpx.Client) -> None:
+    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
         self._client = client
+        self._deprecations = deprecations or Deprecations()
 
 
 class AsyncResource(BaseResource):
     _client: httpx.AsyncClient
 
-    def __init__(self, client: httpx.AsyncClient) -> None:
+    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
         self._client = client
+        self._deprecations = deprecations or Deprecations()
