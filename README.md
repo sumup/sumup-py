@@ -78,11 +78,11 @@ For long-running applications, reuse a client across requests and call `client.c
 or `await client.aclose()` during shutdown, after outstanding work finishes.
 A closed client cannot be reused.
 
-### API deprecation warnings
+### Logging
 
-When a response includes a valid `Deprecation` or `Sunset` date, the client warns through the `sumup` logger once per operation. It warns again if the dates or links change. The notice includes the OpenAPI operation ID, available dates, and any replacement and documentation links.
+SDK logging is off by default. Pass a standard Python logger to `Sumup` or `AsyncSumup`, for example `Sumup(logger=logging.getLogger("sumup"))`.
 
-Pass `deprecation_handler=None` to `Sumup` or `AsyncSumup` to disable warnings, or pass a synchronous callback such as `deprecation_handler=notices.append` to collect `DeprecationNotice` objects.
+Each response with a valid `Deprecation` or `Sunset` date produces a `sumup.api.deprecation` warning when logging is enabled. The warning includes the operation ID, available dates, and any replacement and documentation links. Use your logger to filter or limit repeated warnings.
 
 ### Handling errors
 

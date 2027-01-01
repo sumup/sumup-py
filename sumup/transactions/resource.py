@@ -24,13 +24,14 @@ Typical workflow:
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import Deprecations
+from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -118,8 +119,8 @@ class ListTransactionsV21200Response(pydantic.BaseModel):
 class TransactionsResource(Resource):
     """API resource for the Transactions endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def refund(
         self,
@@ -158,7 +159,7 @@ class TransactionsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("RefundTransaction", resp.headers)
+        log_deprecation(self._logger, "RefundTransaction", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(RefundTransaction201Response).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -240,7 +241,7 @@ class TransactionsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("GetTransactionV2.1", resp.headers)
+        log_deprecation(self._logger, "GetTransactionV2.1", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(TransactionFull).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -321,7 +322,7 @@ class TransactionsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListTransactionsV2.1", resp.headers)
+        log_deprecation(self._logger, "ListTransactionsV2.1", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListTransactionsV21200Response).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -337,8 +338,8 @@ class TransactionsResource(Resource):
 class AsyncTransactionsResource(AsyncResource):
     """Async API resource for the Transactions endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def refund(
         self,
@@ -377,7 +378,7 @@ class AsyncTransactionsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("RefundTransaction", resp.headers)
+        log_deprecation(self._logger, "RefundTransaction", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(RefundTransaction201Response).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -459,7 +460,7 @@ class AsyncTransactionsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("GetTransactionV2.1", resp.headers)
+        log_deprecation(self._logger, "GetTransactionV2.1", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(TransactionFull).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -540,7 +541,7 @@ class AsyncTransactionsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListTransactionsV2.1", resp.headers)
+        log_deprecation(self._logger, "ListTransactionsV2.1", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListTransactionsV21200Response).validate_python(resp.json())
         elif resp.status_code == 400:

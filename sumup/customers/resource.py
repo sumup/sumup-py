@@ -11,13 +11,14 @@ Use the Customers endpoints to create, retrieve, or update customer details and 
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import Deprecations
+from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -88,8 +89,8 @@ ListPaymentInstruments200Response is a schema definition.
 class CustomersResource(Resource):
     """API resource for the Customers endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def create(
         self,
@@ -125,7 +126,7 @@ class CustomersResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateCustomer", resp.headers)
+        log_deprecation(self._logger, "CreateCustomer", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Customer).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -168,7 +169,7 @@ class CustomersResource(Resource):
                 f"/v0.1/customers/{customer_id}",
                 headers=headers,
             )
-        self._deprecations.report("GetCustomer", resp.headers)
+        log_deprecation(self._logger, "GetCustomer", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Customer).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -220,7 +221,7 @@ class CustomersResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateCustomer", resp.headers)
+        log_deprecation(self._logger, "UpdateCustomer", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Customer).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -261,7 +262,7 @@ class CustomersResource(Resource):
                 f"/v0.1/customers/{customer_id}/payment-instruments",
                 headers=headers,
             )
-        self._deprecations.report("ListPaymentInstruments", resp.headers)
+        log_deprecation(self._logger, "ListPaymentInstruments", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListPaymentInstruments200Response).validate_python(
                 resp.json()
@@ -305,7 +306,7 @@ class CustomersResource(Resource):
                 f"/v0.1/customers/{customer_id}/payment-instruments/{token}",
                 headers=headers,
             )
-        self._deprecations.report("DeactivatePaymentInstrument", resp.headers)
+        log_deprecation(self._logger, "DeactivatePaymentInstrument", resp.headers)
         if resp.status_code == 204:
             return
         elif resp.status_code == 400:
@@ -329,8 +330,8 @@ class CustomersResource(Resource):
 class AsyncCustomersResource(AsyncResource):
     """Async API resource for the Customers endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def create(
         self,
@@ -366,7 +367,7 @@ class AsyncCustomersResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateCustomer", resp.headers)
+        log_deprecation(self._logger, "CreateCustomer", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Customer).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -409,7 +410,7 @@ class AsyncCustomersResource(AsyncResource):
                 f"/v0.1/customers/{customer_id}",
                 headers=headers,
             )
-        self._deprecations.report("GetCustomer", resp.headers)
+        log_deprecation(self._logger, "GetCustomer", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Customer).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -461,7 +462,7 @@ class AsyncCustomersResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateCustomer", resp.headers)
+        log_deprecation(self._logger, "UpdateCustomer", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Customer).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -502,7 +503,7 @@ class AsyncCustomersResource(AsyncResource):
                 f"/v0.1/customers/{customer_id}/payment-instruments",
                 headers=headers,
             )
-        self._deprecations.report("ListPaymentInstruments", resp.headers)
+        log_deprecation(self._logger, "ListPaymentInstruments", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListPaymentInstruments200Response).validate_python(
                 resp.json()
@@ -546,7 +547,7 @@ class AsyncCustomersResource(AsyncResource):
                 f"/v0.1/customers/{customer_id}/payment-instruments/{token}",
                 headers=headers,
             )
-        self._deprecations.report("DeactivatePaymentInstrument", resp.headers)
+        log_deprecation(self._logger, "DeactivatePaymentInstrument", resp.headers)
         if resp.status_code == 204:
             return
         elif resp.status_code == 400:

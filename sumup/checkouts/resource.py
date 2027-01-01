@@ -20,13 +20,14 @@ Checkouts are used to initiate and orchestrate online payments. Transactions rem
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import Deprecations
+from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -594,8 +595,8 @@ CreateApplePaySession200Response is a schema definition.
 class CheckoutsResource(Resource):
     """API resource for the Checkouts endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def list_available_payment_methods(
         self,
@@ -630,7 +631,7 @@ class CheckoutsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("GetPaymentMethods", resp.headers)
+        log_deprecation(self._logger, "GetPaymentMethods", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(GetPaymentMethods200Response).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -671,7 +672,7 @@ class CheckoutsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListCheckouts", resp.headers)
+        log_deprecation(self._logger, "ListCheckouts", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListCheckouts200Response).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -742,7 +743,7 @@ class CheckoutsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateCheckout", resp.headers)
+        log_deprecation(self._logger, "CreateCheckout", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Checkout).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -786,7 +787,7 @@ class CheckoutsResource(Resource):
                 f"/v0.1/checkouts/{checkout_id}",
                 headers=headers,
             )
-        self._deprecations.report("GetCheckout", resp.headers)
+        log_deprecation(self._logger, "GetCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(CheckoutSuccess).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -865,7 +866,7 @@ class CheckoutsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("ProcessCheckout", resp.headers)
+        log_deprecation(self._logger, "ProcessCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ProcessCheckoutCheckoutSuccessResponse).validate_python(
                 resp.json()
@@ -914,7 +915,7 @@ class CheckoutsResource(Resource):
                 f"/v0.1/checkouts/{checkout_id}",
                 headers=headers,
             )
-        self._deprecations.report("DeactivateCheckout", resp.headers)
+        log_deprecation(self._logger, "DeactivateCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Checkout).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -980,7 +981,7 @@ class CheckoutsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateCheckout", resp.headers)
+        log_deprecation(self._logger, "UpdateCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Checkout).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -1025,7 +1026,7 @@ class CheckoutsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateApplePaySession", resp.headers)
+        log_deprecation(self._logger, "CreateApplePaySession", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(CreateApplePaySession200Response).validate_python(
                 resp.json()
@@ -1045,8 +1046,8 @@ class CheckoutsResource(Resource):
 class AsyncCheckoutsResource(AsyncResource):
     """Async API resource for the Checkouts endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def list_available_payment_methods(
         self,
@@ -1081,7 +1082,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("GetPaymentMethods", resp.headers)
+        log_deprecation(self._logger, "GetPaymentMethods", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(GetPaymentMethods200Response).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -1122,7 +1123,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListCheckouts", resp.headers)
+        log_deprecation(self._logger, "ListCheckouts", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListCheckouts200Response).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -1193,7 +1194,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateCheckout", resp.headers)
+        log_deprecation(self._logger, "CreateCheckout", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Checkout).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -1237,7 +1238,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 f"/v0.1/checkouts/{checkout_id}",
                 headers=headers,
             )
-        self._deprecations.report("GetCheckout", resp.headers)
+        log_deprecation(self._logger, "GetCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(CheckoutSuccess).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -1316,7 +1317,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("ProcessCheckout", resp.headers)
+        log_deprecation(self._logger, "ProcessCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ProcessCheckoutCheckoutSuccessResponse).validate_python(
                 resp.json()
@@ -1365,7 +1366,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 f"/v0.1/checkouts/{checkout_id}",
                 headers=headers,
             )
-        self._deprecations.report("DeactivateCheckout", resp.headers)
+        log_deprecation(self._logger, "DeactivateCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Checkout).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -1431,7 +1432,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateCheckout", resp.headers)
+        log_deprecation(self._logger, "UpdateCheckout", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Checkout).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -1476,7 +1477,7 @@ class AsyncCheckoutsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateApplePaySession", resp.headers)
+        log_deprecation(self._logger, "CreateApplePaySession", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(CreateApplePaySession200Response).validate_python(
                 resp.json()

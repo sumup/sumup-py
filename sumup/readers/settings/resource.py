@@ -7,13 +7,14 @@ Retrieve and update card reader settings.
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from ..._deprecation import Deprecations
+from ..._deprecation import log_deprecation
 from ..._exceptions import APIError, _wrap_request_errors
 from ..._secret import Secret
 from ..._service import (
@@ -74,8 +75,8 @@ class UpdateReaderSettingsBodyInput(typing_extensions.TypedDict, total=False):
 class ReaderSettingsResource(Resource):
     """API resource for the ReaderSettings endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def get(
         self, merchant_code: str, reader_id: str, headers: HeaderTypes | None = None
@@ -107,7 +108,7 @@ class ReaderSettingsResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/settings",
                 headers=headers,
             )
-        self._deprecations.report("GetReaderSettings", resp.headers)
+        log_deprecation(self._logger, "GetReaderSettings", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(GetReaderSettingsResponse).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -202,7 +203,7 @@ class ReaderSettingsResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateReaderSettings", resp.headers)
+        log_deprecation(self._logger, "UpdateReaderSettings", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(UpdateReaderSettingsResponse).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -261,8 +262,8 @@ class ReaderSettingsResource(Resource):
 class AsyncReaderSettingsResource(AsyncResource):
     """Async API resource for the ReaderSettings endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def get(
         self, merchant_code: str, reader_id: str, headers: HeaderTypes | None = None
@@ -294,7 +295,7 @@ class AsyncReaderSettingsResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/readers/{reader_id}/settings",
                 headers=headers,
             )
-        self._deprecations.report("GetReaderSettings", resp.headers)
+        log_deprecation(self._logger, "GetReaderSettings", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(GetReaderSettingsResponse).validate_python(resp.json())
         elif resp.status_code == 401:
@@ -389,7 +390,7 @@ class AsyncReaderSettingsResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateReaderSettings", resp.headers)
+        log_deprecation(self._logger, "UpdateReaderSettings", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(UpdateReaderSettingsResponse).validate_python(resp.json())
         elif resp.status_code == 400:

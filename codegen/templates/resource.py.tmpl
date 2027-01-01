@@ -6,7 +6,8 @@
 """
 {{- end }}
 from __future__ import annotations
-from {{ .RootImport }}_deprecation import Deprecations
+import logging
+from {{ .RootImport }}_deprecation import log_deprecation
 from {{ .RootImport }}_service import Resource, AsyncResource, HeaderTypes, NotGivenType, NOT_GIVEN, serialize_query_params, serialize_request_data
 from {{ .RootImport }}_exceptions import APIError, _wrap_request_errors
 {{- if .UsesSecret }}
@@ -36,10 +37,10 @@ from .{{.Name}} import {{.Service}}Resource, Async{{.Service}}Resource
 class {{.Service}}Resource(Resource):
 	"""API resource for the {{.Service}} endpoints."""
 
-	def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-		super().__init__(client, deprecations)
+	def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+		super().__init__(client, logger)
 {{- range .Children }}
-		self.{{.Name}} = {{.Service}}Resource(client, self._deprecations)
+		self.{{.Name}} = {{.Service}}Resource(client, self._logger)
 {{- end }}
 
 {{ range $method := .Methods }}
@@ -70,7 +71,7 @@ class {{.Service}}Resource(Resource):
 {{- end }}
 				headers=headers,
 			)
-		self._deprecations.report({{printf "%q" .OperationID}}, resp.headers)
+		log_deprecation(self._logger, {{printf "%q" .OperationID}}, resp.headers)
 {{- range $i, $res := .Responses }}
 	{{- if eq $i 0 }}
 		if resp.status_code == {{ .Code }}:
@@ -99,10 +100,10 @@ class {{.Service}}Resource(Resource):
 class Async{{.Service}}Resource(AsyncResource):
 	"""Async API resource for the {{.Service}} endpoints."""
 
-	def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-		super().__init__(client, deprecations)
+	def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+		super().__init__(client, logger)
 {{- range .Children }}
-		self.{{.Name}} = Async{{.Service}}Resource(client, self._deprecations)
+		self.{{.Name}} = Async{{.Service}}Resource(client, self._logger)
 {{- end }}
 
 {{ range $method := .Methods }}
@@ -133,7 +134,7 @@ class Async{{.Service}}Resource(AsyncResource):
 {{- end }}
 				headers=headers,
 			)
-		self._deprecations.report({{printf "%q" .OperationID}}, resp.headers)
+		log_deprecation(self._logger, {{printf "%q" .OperationID}}, resp.headers)
 {{- range $i, $res := .Responses }}
 	{{- if eq $i 0 }}
 		if resp.status_code == {{ .Code }}:

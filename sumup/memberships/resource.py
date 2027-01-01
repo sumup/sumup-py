@@ -7,13 +7,14 @@ Endpoints to manage user's memberships. Memberships are used to connect the user
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import Deprecations
+from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -49,8 +50,8 @@ class ListMemberships200Response(pydantic.BaseModel):
 class MembershipsResource(Resource):
     """API resource for the Memberships endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def list(
         self,
@@ -115,7 +116,7 @@ class MembershipsResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListMemberships", resp.headers)
+        log_deprecation(self._logger, "ListMemberships", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListMemberships200Response).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -133,8 +134,8 @@ class MembershipsResource(Resource):
 class AsyncMembershipsResource(AsyncResource):
     """Async API resource for the Memberships endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def list(
         self,
@@ -199,7 +200,7 @@ class AsyncMembershipsResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListMemberships", resp.headers)
+        log_deprecation(self._logger, "ListMemberships", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListMemberships200Response).validate_python(resp.json())
         elif resp.status_code == 400:

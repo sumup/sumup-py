@@ -13,13 +13,14 @@ Tokens expire 15 minutes after creation. Use `expires_in` to determine the remai
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import Deprecations
+from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._service import (
     NOT_GIVEN,
@@ -53,8 +54,8 @@ class CreateMerchantTokenBodyInput(typing_extensions.TypedDict, total=False):
 class TokensResource(Resource):
     """API resource for the Tokens endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def create(
         self,
@@ -91,7 +92,7 @@ class TokensResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateMerchantToken", resp.headers)
+        log_deprecation(self._logger, "CreateMerchantToken", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Token).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -123,8 +124,8 @@ class TokensResource(Resource):
 class AsyncTokensResource(AsyncResource):
     """Async API resource for the Tokens endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def create(
         self,
@@ -161,7 +162,7 @@ class AsyncTokensResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateMerchantToken", resp.headers)
+        log_deprecation(self._logger, "CreateMerchantToken", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Token).validate_python(resp.json())
         elif resp.status_code == 400:

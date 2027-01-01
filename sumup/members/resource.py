@@ -7,13 +7,14 @@ Endpoints to manage account members. Members are users that have membership with
 from __future__ import annotations
 
 import datetime
+import logging
 import typing
 
 import httpx
 import pydantic
 import typing_extensions
 
-from .._deprecation import Deprecations
+from .._deprecation import log_deprecation
 from .._exceptions import APIError, _wrap_request_errors
 from .._secret import Secret
 from .._service import (
@@ -175,8 +176,8 @@ class ListMerchantMembers200Response(pydantic.BaseModel):
 class MembersResource(Resource):
     """API resource for the Members endpoints."""
 
-    def __init__(self, client: httpx.Client, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.Client, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     def list(
         self,
@@ -226,7 +227,7 @@ class MembersResource(Resource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListMerchantMembers", resp.headers)
+        log_deprecation(self._logger, "ListMerchantMembers", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListMerchantMembers200Response).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -285,7 +286,7 @@ class MembersResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateMerchantMember", resp.headers)
+        log_deprecation(self._logger, "CreateMerchantMember", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Member).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -320,7 +321,7 @@ class MembersResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/members/{member_id}",
                 headers=headers,
             )
-        self._deprecations.report("GetMerchantMember", resp.headers)
+        log_deprecation(self._logger, "GetMerchantMember", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Member).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -374,7 +375,7 @@ class MembersResource(Resource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateMerchantMember", resp.headers)
+        log_deprecation(self._logger, "UpdateMerchantMember", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Member).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -418,7 +419,7 @@ class MembersResource(Resource):
                 f"/v0.1/merchants/{merchant_code}/members/{member_id}",
                 headers=headers,
             )
-        self._deprecations.report("DeleteMerchantMember", resp.headers)
+        log_deprecation(self._logger, "DeleteMerchantMember", resp.headers)
         if resp.status_code == 200:
             return
         elif resp.status_code == 403:
@@ -432,8 +433,8 @@ class MembersResource(Resource):
 class AsyncMembersResource(AsyncResource):
     """Async API resource for the Members endpoints."""
 
-    def __init__(self, client: httpx.AsyncClient, deprecations: Deprecations | None = None) -> None:
-        super().__init__(client, deprecations)
+    def __init__(self, client: httpx.AsyncClient, logger: logging.Logger | None = None) -> None:
+        super().__init__(client, logger)
 
     async def list(
         self,
@@ -483,7 +484,7 @@ class AsyncMembersResource(AsyncResource):
                 params=serialize_query_params(query_data) if query_data else None,
                 headers=headers,
             )
-        self._deprecations.report("ListMerchantMembers", resp.headers)
+        log_deprecation(self._logger, "ListMerchantMembers", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(ListMerchantMembers200Response).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -542,7 +543,7 @@ class AsyncMembersResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("CreateMerchantMember", resp.headers)
+        log_deprecation(self._logger, "CreateMerchantMember", resp.headers)
         if resp.status_code == 201:
             return pydantic.TypeAdapter(Member).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -579,7 +580,7 @@ class AsyncMembersResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/members/{member_id}",
                 headers=headers,
             )
-        self._deprecations.report("GetMerchantMember", resp.headers)
+        log_deprecation(self._logger, "GetMerchantMember", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Member).validate_python(resp.json())
         elif resp.status_code == 404:
@@ -633,7 +634,7 @@ class AsyncMembersResource(AsyncResource):
                 json=serialize_request_data(body_data),
                 headers=headers,
             )
-        self._deprecations.report("UpdateMerchantMember", resp.headers)
+        log_deprecation(self._logger, "UpdateMerchantMember", resp.headers)
         if resp.status_code == 200:
             return pydantic.TypeAdapter(Member).validate_python(resp.json())
         elif resp.status_code == 400:
@@ -677,7 +678,7 @@ class AsyncMembersResource(AsyncResource):
                 f"/v0.1/merchants/{merchant_code}/members/{member_id}",
                 headers=headers,
             )
-        self._deprecations.report("DeleteMerchantMember", resp.headers)
+        log_deprecation(self._logger, "DeleteMerchantMember", resp.headers)
         if resp.status_code == 200:
             return
         elif resp.status_code == 403:
