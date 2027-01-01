@@ -78,6 +78,12 @@ For long-running applications, reuse a client across requests and call `client.c
 or `await client.aclose()` during shutdown, after outstanding work finishes.
 A closed client cannot be reused.
 
+### Logging
+
+SDK logging is off by default. Pass a standard Python logger to `Sumup` or `AsyncSumup`, for example `Sumup(logger=logging.getLogger("sumup"))`.
+
+When logging is enabled, the SDK logs “SumUp API deprecation notice” at warning level for each response with a valid `Deprecation` or `Sunset` date. The warning includes the dates and any documentation and replacement links provided by the API. Use your logger to filter or limit repeated warnings.
+
 ### Handling errors
 
 Catch `APIError` to handle failed requests, or use a specific exception such as
