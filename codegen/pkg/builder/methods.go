@@ -30,7 +30,8 @@ type Parameter struct {
 // Method describes a client method. Methods map one-to-one to OpenAPI operations.
 type Method struct {
 	Description       string
-	DeprecationNotice *string
+	DeprecationNotice string
+	Deprecated        bool
 	Method            string
 	FunctionName      string
 	ResponseType      *string
@@ -249,9 +250,11 @@ func (b *Builder) operationToMethod(method, path string, o *v3.Operation) (*Meth
 		slog.String("method_name", methodName),
 	)
 
+	notice := deprecationNotice(o)
 	return &Method{
-		Description:       methodDoc(o, responses),
-		DeprecationNotice: deprecationNotice(o),
+		Description:       methodDoc(o, responses, notice),
+		DeprecationNotice: notice,
+		Deprecated:        o.Deprecated != nil && *o.Deprecated,
 		Method:            strings.ToLower(method),
 		FunctionName:      methodName,
 		ResponseType:      respType,
