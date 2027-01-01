@@ -12,21 +12,32 @@ import (
 	"github.com/sumup/sumup-py/codegen/pkg/extension"
 )
 
-func deprecationNotice(operation *v3.Operation) *string {
-	if operation.Deprecated != nil && *operation.Deprecated {
-		if notice, ok := extension.Get[string](operation.Extensions, "x-deprecation-notice"); ok {
-			return &notice
-		} else {
-			defaultDeprecationNotice := "This method is deprecated"
-			return &defaultDeprecationNotice
-		}
+func deprecationNotice(op *v3.Operation) string {
+	details, _ := extension.Get[map[string]string](op.Extensions, "x-deprecation")
+	var parts []string
+	if description := strings.Join(strings.Fields(details["description"]), " "); description != "" {
+		parts = append(parts, description)
 	}
-
-	return nil
+	if date := strings.TrimSpace(details["date"]); date != "" {
+		parts = append(parts, "Deprecation on "+date+".")
+	}
+	if sunset := strings.TrimSpace(details["sunset"]); sunset != "" {
+		parts = append(parts, "Sunset on "+sunset+".")
+	}
+	if successor := strings.TrimSpace(details["successor-version"]); successor != "" {
+		parts = append(parts, "Use "+successor+" instead.")
+	}
+	if documentation := strings.TrimSpace(details["documentation"]); documentation != "" {
+		parts = append(parts, "See "+documentation)
+	}
+	if len(parts) == 0 && op.Deprecated != nil && *op.Deprecated {
+		return "This method is deprecated."
+	}
+	return strings.Join(parts, " ")
 }
 
-// methodDoc creates godoc comment for an operation.
-func methodDoc(operation *v3.Operation, responses []Response) string {
+// methodDoc builds the operation docstring for both client variants.
+func methodDoc(operation *v3.Operation, responses []Response, notice string) string {
 	out := new(strings.Builder)
 
 	if operation.Summary != "" {
@@ -48,7 +59,16 @@ func methodDoc(operation *v3.Operation, responses []Response) string {
 		fmt.Fprintf(out, "\n\n%s", raisesDoc)
 	}
 
-	return formatDoc(out.String())
+	doc := formatDoc(out.String())
+	if notice == "" {
+		return doc
+	}
+	if operation.Deprecated != nil && *operation.Deprecated {
+		notice = "Deprecated: " + notice
+	}
+	// The template embeds the text in a triple-single-quoted docstring.
+	escaped := strings.ReplaceAll(escapePythonDocString(notice), "'", "\\'")
+	return doc + "\n\n" + escaped
 }
 
 func methodRaisesDoc(responses []Response) string {
@@ -197,7 +217,8 @@ func writeSchemaMetainfo(out *strings.Builder, schema *base.Schema) {
 	}
 
 	if schema.Deprecated != nil && *schema.Deprecated {
-		if notice, ok := extension.Get[string](schema.Extensions, "x-deprecation-notice"); ok {
+		details, _ := extension.Get[map[string]string](schema.Extensions, "x-deprecation")
+		if notice := strings.TrimSpace(details["description"]); notice != "" {
 			fmt.Fprintf(out, "\nDeprecated: %s", notice)
 		} else {
 			fmt.Fprint(out, "\nDeprecated: this operation is deprecated")

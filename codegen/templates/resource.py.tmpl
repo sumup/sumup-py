@@ -43,8 +43,8 @@ class {{.Service}}Resource(Resource):
 {{- end }}
 
 {{ range $method := .Methods }}
-{{- with .DeprecationNotice }}
-	@typing_extensions.deprecated("{{ . }}")
+{{- if .Deprecated }}
+	@typing_extensions.deprecated({{printf "%q" .DeprecationNotice}})
 {{- end }}
 	def {{.FunctionName}}({{.ParamsString}}, headers: HeaderTypes | None = None){{ with .ResponseType }} -> {{ . }}{{ end }}:
 {{- with .Description}}
@@ -106,8 +106,8 @@ class Async{{.Service}}Resource(AsyncResource):
 {{- end }}
 
 {{ range $method := .Methods }}
-{{- with .DeprecationNotice }}
-	@typing_extensions.deprecated("{{ . }}")
+{{- if .Deprecated }}
+	@typing_extensions.deprecated({{printf "%q" .DeprecationNotice}})
 {{- end }}
 	async def {{.FunctionName}}({{.ParamsString}}, headers: HeaderTypes | None = None){{ with .ResponseType }} -> {{ . }}{{ end }}:
 {{- with .Description}}
