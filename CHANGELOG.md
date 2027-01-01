@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.4.5](https://github.com/sumup/sumup-py/compare/v0.4.4...v0.4.5) (2027-01-01)
+
+
+### Features
+
+* add opt-in SDK logging for API deprecations ([#526](https://github.com/sumup/sumup-py/issues/526)) ([abc3888](https://github.com/sumup/sumup-py/commit/abc38882b8b1e44aacde3dd63859187eb4b59a46))
+* **codegen:** generate webhook handler samples for the developer portal ([#522](https://github.com/sumup/sumup-py/issues/522)) ([0796e7e](https://github.com/sumup/sumup-py/commit/0796e7e8df1c9e033eeed658ea72fb1afe4ea4d6))
+* **codegen:** include deprecation details in operation docs ([#527](https://github.com/sumup/sumup-py/issues/527)) ([11c7181](https://github.com/sumup/sumup-py/commit/11c7181b4edb23a4fff1a6c4ad4a76d9f5a26179))
+
+
+### Bug Fixes
+
+* **codegen:** render typed Python arguments in code samples ([#512](https://github.com/sumup/sumup-py/issues/512)) ([15fd091](https://github.com/sumup/sumup-py/commit/15fd09106d52c4f880acd6cfed52647a45de1b41))
+
+
+### Chores
+
+* **codegen:** use x-deprecation for deprecation guidance ([#529](https://github.com/sumup/sumup-py/issues/529)) ([23b46b7](https://github.com/sumup/sumup-py/commit/23b46b725f4f3a80a3ffe5d0272336e2f95d2c31))
+* **deps-dev:** bump ruff from 0.17.6 to 0.17.7 ([#508](https://github.com/sumup/sumup-py/issues/508)) ([6de2f1d](https://github.com/sumup/sumup-py/commit/6de2f1da781dec45c535dbffee0ec1b2bae13df3))
+* **deps-dev:** bump ruff from 0.17.7 to 0.17.8 ([#519](https://github.com/sumup/sumup-py/issues/519)) ([2b0196f](https://github.com/sumup/sumup-py/commit/2b0196f156841231868a9ad0cdc2a308e0ed4234))
+* **deps-dev:** bump ty from 1.2.0 to 1.4.0 ([#510](https://github.com/sumup/sumup-py/issues/510)) ([3ebba66](https://github.com/sumup/sumup-py/commit/3ebba663c2f4309d6b124bc0944444ad97824c59))
+* **deps-dev:** bump ty from 1.4.0 to 1.5.0 ([#515](https://github.com/sumup/sumup-py/issues/515)) ([83695d1](https://github.com/sumup/sumup-py/commit/83695d15872f633f11e9d2f1bc38e471f2feae01))
+* **deps:** bump actions/create-github-app-token from 3.4.0 to 3.5.0 ([#518](https://github.com/sumup/sumup-py/issues/518)) ([4373239](https://github.com/sumup/sumup-py/commit/43732392e507332015405068ebfe0b7a5524ece6))
+* **deps:** bump astral-sh/attest-action from 0.0.7 to 0.0.8 ([#507](https://github.com/sumup/sumup-py/issues/507)) ([de292f8](https://github.com/sumup/sumup-py/commit/de292f8a6dca70757ff2ab06c815e8df4b777b24))
+* **deps:** bump github.com/pb33f/libopenapi in /codegen ([#506](https://github.com/sumup/sumup-py/issues/506)) ([d785ce6](https://github.com/sumup/sumup-py/commit/d785ce633b627ba9b2c47ec2503a74609a5a9342))
+* **deps:** bump github.com/pb33f/libopenapi in /codegen ([#524](https://github.com/sumup/sumup-py/issues/524)) ([a305694](https://github.com/sumup/sumup-py/commit/a30569416d8ca51d2cc5d174ec5c5e00c106869f))
+* **deps:** bump golangci/golangci-lint-action from 9.3.0 to 10.0.0 ([#513](https://github.com/sumup/sumup-py/issues/513)) ([134d5bf](https://github.com/sumup/sumup-py/commit/134d5bff59aa3ac7ca15dfd201e197e0cb9b84ae))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#505](https://github.com/sumup/sumup-py/issues/505)) ([ca23c9e](https://github.com/sumup/sumup-py/commit/ca23c9e480310d09dd40d8c73b8e671e6dddc012))
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 ([#516](https://github.com/sumup/sumup-py/issues/516)) ([fccb137](https://github.com/sumup/sumup-py/commit/fccb137a25192a9acbacd27ce20c42315c10d4dc))
+* **deps:** bump reviewdog/action-actionlint from 1.85.0 to 1.85.1 ([#509](https://github.com/sumup/sumup-py/issues/509)) ([15b0bf7](https://github.com/sumup/sumup-py/commit/15b0bf702674ee4871b3036bc214dd13d6669b7b))
+* **deps:** bump reviewdog/action-actionlint from 1.85.1 to 1.85.3 ([#517](https://github.com/sumup/sumup-py/issues/517)) ([8a17be4](https://github.com/sumup/sumup-py/commit/8a17be4d7da7f122534f930b19747bf535261a7c))
+* synced file(s) with sumup/apis ([#503](https://github.com/sumup/sumup-py/issues/503)) ([0810dbd](https://github.com/sumup/sumup-py/commit/0810dbd937905d1d01af5db8a92d78905bd4c1eb))
+* synced file(s) with sumup/apis ([#511](https://github.com/sumup/sumup-py/issues/511)) ([1a5d1a3](https://github.com/sumup/sumup-py/commit/1a5d1a3ddc56a8884239f60c0d1cb097317baac4))
+* synced file(s) with sumup/apis ([#521](https://github.com/sumup/sumup-py/issues/521)) ([7352a69](https://github.com/sumup/sumup-py/commit/7352a699bf320fa1b38564f0a66bb896c2c390ca))
+* synced file(s) with sumup/apis ([#525](https://github.com/sumup/sumup-py/issues/525)) ([a5c4f52](https://github.com/sumup/sumup-py/commit/a5c4f5294e82c194f12bfd98296ebc0442aa03c6))
+
+
+### Documentation
+
+* **codegen:** remove Dashboard instructions from webhook samples ([#523](https://github.com/sumup/sumup-py/issues/523)) ([fdb24f1](https://github.com/sumup/sumup-py/commit/fdb24f112de5989de21565cb4052533489879934))
+
 ## [0.4.4](https://github.com/sumup/sumup-py/compare/v0.4.3...v0.4.4) (2026-12-09)
 
 
