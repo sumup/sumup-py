@@ -14,12 +14,8 @@ import (
 
 func deprecationNotice(op *v3.Operation) string {
 	details, _ := extension.Get[map[string]string](op.Extensions, "x-deprecation")
-	description := strings.TrimSpace(details["description"])
-	if description == "" {
-		description, _ = extension.Get[string](op.Extensions, "x-deprecation-notice")
-	}
 	var parts []string
-	if description = strings.Join(strings.Fields(description), " "); description != "" {
+	if description := strings.Join(strings.Fields(details["description"]), " "); description != "" {
 		parts = append(parts, description)
 	}
 	if date := strings.TrimSpace(details["date"]); date != "" {
@@ -221,7 +217,8 @@ func writeSchemaMetainfo(out *strings.Builder, schema *base.Schema) {
 	}
 
 	if schema.Deprecated != nil && *schema.Deprecated {
-		if notice, ok := extension.Get[string](schema.Extensions, "x-deprecation-notice"); ok {
+		details, _ := extension.Get[map[string]string](schema.Extensions, "x-deprecation")
+		if notice := strings.TrimSpace(details["description"]); notice != "" {
 			fmt.Fprintf(out, "\nDeprecated: %s", notice)
 		} else {
 			fmt.Fprint(out, "\nDeprecated: this operation is deprecated")
